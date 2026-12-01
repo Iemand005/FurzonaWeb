@@ -2,9 +2,18 @@
 	"name": "Furzona Lite",
 	"short_name": "Furzona Lite",
 	"start_url": "./index.html",
-	"display": "standalone",
 	"background_color": "#16181D",
 	"theme_color": "#20212b",
+	"display": "standalone",
+	"display_override": [
+		"window-controls-overlay",
+		"tabbed"
+	],
+	"tab_strip": {
+		"new_tab_button": {
+			"url": "index.htm"
+		}
+	},
 	"icons": [
 		{
 			"src": "assets/Logo-192.png",
@@ -17,15 +26,7 @@
 			"type": "image/png"
 		}
 	],
-	"display_override": [
-		"window-controls-overlay",
-		"tabbed"
-	],
-	"tab_strip": {
-		"new_tab_button": {
-			"url": "index.htm"
-		}
-	},
+	
 	"protocol_handlers": [
 		{
 			"protocol": "web+furzona",
