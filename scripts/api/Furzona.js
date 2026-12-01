@@ -289,11 +289,8 @@ class Furzona extends RequestService {
 
 	set user(user) {
 		this._user = user;
-		if (user) {
-			localStorage.setItem("currentUser", JSON.stringify(user));
-		} else {
-			localStorage.removeItem("currentUser");
-		}
+		if (user) localStorage.setItem("currentUser", JSON.stringify(user));
+		else localStorage.removeItem("currentUser");
 	}
 
 	/** The signed-in Furzona user (from /login), or null when logged out. */
