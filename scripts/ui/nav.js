@@ -1,3 +1,16 @@
+
+function goHome() {
+	window.location.href = "index.html"
+}
+
+/**
+ * @param {string} str 
+ * @param {string} suffix 
+ */
+function endsWith(str, suffix) {
+  return str.slice(-suffix.length) === suffix;
+}
+
 /**
  * Navigate to the profile page, deriving the URL params from a user object.
  * Accepts either a user with raw `i`/`b` media ids, or pre-resolved

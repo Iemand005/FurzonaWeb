@@ -1,16 +1,4 @@
 
-/**
- * @param {string} str 
- * @param {string} suffix 
- */
-function endsWith(str, suffix) {
-  return str.slice(-suffix.length) === suffix;
-}
-
-function goHome() {
-	window.location.href = "index.html"
-}
-
 /** @param {*} ex @param {string} respTxt  */
 function displayError(ex, respTxt) {
 	// console.error(ex);
