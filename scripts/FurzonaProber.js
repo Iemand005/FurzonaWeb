@@ -69,5 +69,4 @@ class FurzonaProber extends Furzona {
 	}
 }
 
-const furzona = new Furzona;
 const furzonaProber = new FurzonaProber;
