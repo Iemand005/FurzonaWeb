@@ -9,6 +9,64 @@ class FurzonaProber extends Furzona {
 		this.foundEndpoints = new Map();
 		this.load();
 	}
+	
+	/**
+	 * @param {string} endpoint
+	 * @returns {Promise<Method[]>}
+	 */
+	async probeBlast(endpoint) {
+		/** @type {Method[]} */
+		const methods = ["GET", "POST", "PUT"];
+		
+		return Promise.all(methods.map(method => 
+			this.requestWithCare(endpoint, method).then(() => ({ method, success: true })).catch((/**@type {FurzonaError}*/reason) => ({ method, success: reason.status !== 429 && reason.code !== -1 }))
+		)).then(results => results.filter(r => r.success).map(v => v.method));
+	}
+	/**
+	 * @param {string} endpoint
+	 * @returns {Promise<Method[]>}
+	 */
+	async probe(endpoint) {
+		/** @type {Method[]} */
+		const methods = ["GET", "POST", "PUT"];
+		/** @type {Method[]} */
+		const successful = [];
+
+		for (const method of methods) {
+			try {
+				await this.requestWithCare(endpoint, method);
+				successful.push(method);
+			} catch (reason) {
+				if (!(reason instanceof FurzonaError)) throw reason;
+				const success = reason.status !== 429 && reason.code !== -1;
+				if (success) successful.push(method);
+			}
+		}
+
+		return successful;
+	}
+	/**
+	 * @param {string[]} endpoints
+	 * @returns {Promise<ProbeResult[]>}
+	 */
+	async probeAllBlast(endpoints) { return (await Promise.all(endpoints.map(async endpoint => ({ endpoint, methods: await this.probe(endpoint) })))).filter(result => result.methods.length > 0); }
+	/**
+	 * @param {string[]} endpoints
+	 * @param {number} timeout
+	 * @returns {Promise<ProbeResult[]>}
+	 */
+	async probeAll(endpoints, timeout = 300) {
+
+		const results = [];
+
+		for (const endpoint of endpoints) {
+			const methods = await this.probe(endpoint);
+			if (methods.length > 0) results.push({ endpoint, methods });
+			await this.delay(timeout);
+		}
+
+		return results;
+	}
 	/**
 	 * @param {string[]} endpoints
 	 */
