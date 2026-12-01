@@ -1,5 +1,5 @@
-import { defineConfig } from "vite";
+import type { UserConfig } from 'vite'
 
-const config = defineConfig({
-	
-});
+export default {
+  // ...
+} satisfies UserConfig
