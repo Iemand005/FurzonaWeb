@@ -50,6 +50,10 @@ class FurzonaNavigator {
 
 }
 
+class FurzonaPostList {
+	
+}
+
 class FurzonaUI {
 
 	/** @param {Furzona} furzona */
