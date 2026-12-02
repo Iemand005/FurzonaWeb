@@ -57,11 +57,11 @@ class FurzonaPostListView {
 		this.postLoader = postLoader;
 	}
 
-	const loadPosts = (date) => {
+	loadPosts = (date) => {
 		if (isLoading || !hasMorePosts) return;
 		isLoading = true;
 
-		furzona.getPosts(date).then(posts => {
+		postLoader(date).then(posts => {
 			if (!posts || posts.length === 0) {
 				hasMorePosts = false;
 				isLoading = false;
