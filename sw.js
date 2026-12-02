@@ -42,7 +42,19 @@ const LONG_TTL = 'public, max-age=31536000, immutable';
 const isCacheable = (response) => response.ok || response.type === 'opaque';
 
 self.addEventListener('install', event => {
+	const staticRoutes = ASSETS.map(asset => ({
+		condition: {
+			urlPattern: new URL(asset, self.registration.scope).href,
+			requestMethod: 'get'
+		},
+		source: { cacheName: CACHE_NAME }
+	}));
+	const routesReady = typeof event.addRoutes === 'function'
+		? event.addRoutes(staticRoutes)
+		: Promise.resolve();
+
 	event.waitUntil((async () => {
+		await routesReady;
 		const cache = await caches.open(CACHE_NAME);
 		for (const asset of ASSETS) {
 			try {
