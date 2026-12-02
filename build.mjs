@@ -1,6 +1,7 @@
 // FurzonaWeb build
 // ---------------------------------------------------------------------------
-// Produces a small `dist/` that the browser can cache aggressively:
+// Writes the generated `dist/` submodule that the browser can cache
+// aggressively. Initialize it first with `git submodule update --init dist`.
 //
 //   dist/scripts/furzona-core.js   Furzona API + Furzona UI (shared by every page)
 //   dist/scripts/<page>.js         one minified script per page
@@ -79,6 +80,13 @@ function cleanDist(dir) {
 		fs.rmSync(path.join(dir, entry), { recursive: true, force: true });
 	}
 }
+
+function requireDistSubmodule() {
+	if (!fs.existsSync(path.join(DIST, ".git"))) {
+		throw new Error("dist/ is not initialized. Run `git submodule update --init dist` first.");
+	}
+}
+
 const hashText = (text) => createHash("sha256").update(text).digest("hex").slice(0, 10);
 
 function copyFile(from, to) {
@@ -186,6 +194,7 @@ function buildServiceWorker(hashes, assetFiles) {
 }
 
 async function main() {
+	requireDistSubmodule();
 	cleanDist(DIST);
 	removeDir(TMP);
 	ensureDir(TMP);
