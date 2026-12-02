@@ -144,54 +144,78 @@ function renderProfile(profile) {
 		}
 	}
 
-	/** @param {FurzonaUserBase} user */
-	const createUserCard = user => {
-		const card = document.createElement("div");
-		
-		if (user.i) {
-			const image = new Image();
-			image.className = "avatar";
-			image.src = furzona.getProfilePictureUrl(user);
-			card.appendChild(image);
-		}
-
-		if (user.b) {
-			const image = new Image();
-			image.className = "banner";
-			image.src = furzona.getMediaUrl(user.b);
-			return image;
-			card.appendChild(image);
-		}
-		
-		
-
-		return card;
-	};
-
-	/** @param {(userId: string) => Promise<FurzonaUserBase[]>} getter */
-	const createUsersList = getter => {
-		const list = document.createElement("ul");
-		getter(profile.user.id).then(f => f.forEach(user => {
-			const item = document.createElement("li");
-			item.appendChild(createUserCard(user));
-			list.appendChild(item);
-		}));
-		return list;
-	};
-
-	const followersList = createUsersList(furzona.getFollowers.bind(furzona));
-	const followingList = createUsersList(furzona.getFollowing.bind(furzona));
-
-
-
-
 	const main = document.querySelector("main");
 	const tabs = new TabScroller(main, true);
-	
-	tabs.addTab(followersList, "Liked");
-	tabs.addTab(followersList, "Archived");
-	tabs.addTab(followersList, "Followers");
-	tabs.addTab(followingList, "Following");
+
+	const createPostList = (category, emptyText) => {
+		const list = document.createElement("ul");
+		list.className = "profile-post-list";
+		const feed = new FurzonaPostListView({
+			list,
+			loadPosts: date => furzona.getUserPosts(user.id, date, category),
+			emptyText,
+			restoreOnBack: false,
+			onError: error => {
+				console.error(`Failed to load ${category} posts:`, error);
+				list.replaceChildren();
+				const message = document.createElement("li");
+				message.className = "meta";
+				message.textContent = `Could not load ${category} posts.`;
+				list.appendChild(message);
+			}
+		});
+		return { list, load: () => feed.start() };
+	};
+
+	const createUsersList = (getter, label) => {
+		const list = document.createElement("ul");
+		list.className = "profile-user-list";
+		let loaded = false;
+
+		const load = async () => {
+			if (loaded) return;
+			loaded = true;
+			const showMessage = text => {
+				const item = document.createElement("li");
+				item.className = "meta";
+				item.textContent = text;
+				list.replaceChildren(item);
+			};
+			showMessage(`Loading ${label.toLowerCase()}...`);
+
+			try {
+				const users = await getter(user.id);
+				if (!Array.isArray(users)) throw new TypeError(`Invalid ${label.toLowerCase()} response.`);
+				if (users.length === 0) {
+					showMessage(`No ${label.toLowerCase()} yet.`);
+					return;
+				}
+
+				list.replaceChildren();
+				users.forEach(user => {
+					const item = document.createElement("li");
+					item.className = "card profile-list-item";
+					item.appendChild(window.ui.createProfileCard(user));
+					list.appendChild(item);
+				});
+			} catch (error) {
+				console.error(`Failed to load ${label.toLowerCase()}:`, error);
+				showMessage(`Could not load ${label.toLowerCase()}.`);
+			}
+		};
+
+		return { list, load };
+	};
+
+	const likedPosts = createPostList("liked", "No liked posts yet.");
+	const archivedPosts = createPostList("archived", "No archived posts yet.");
+	const followers = createUsersList(furzona.getFollowers.bind(furzona), "Followers");
+	const following = createUsersList(furzona.getFollowing.bind(furzona), "Following");
+
+	tabs.addTab(likedPosts.list, "Liked", likedPosts.load);
+	tabs.addTab(archivedPosts.list, "Archived", archivedPosts.load);
+	tabs.addTab(followers.list, "Followers", followers.load);
+	tabs.addTab(following.list, "Following", following.load);
 	
 };
 

@@ -478,6 +478,32 @@ class FurzonaUI {
 		return button;
 	};
 
+	/** @param {FurzonaUserBase} user */
+	createProfileCard = (user) => {
+		const profileCard = document.createElement("section");
+		profileCard.className = "profile";
+		profileCard.style.cursor = "pointer";
+
+		const pfp = document.createElement("img");
+		pfp.className = "pfp";
+		pfp.src = this.furzona.getProfilePictureUrl(user);
+		pfp.alt = user.username;
+		pfp.dataset.transitionId = user.id;
+		profileCard.appendChild(pfp);
+
+		const username = document.createElement("p");
+		username.textContent = user.username;
+		profileCard.appendChild(username);
+
+		profileCard.onclick = (event) => {
+			event.stopPropagation();
+			this.registerVT({ avatar: [pfp, user.id], name: [username, user.id] });
+			this.openProfile(user);
+		};
+
+		return profileCard;
+	};
+
 	/** @param {FurzonaPost} post */
 	createPostElement = (post) => {
 		const listItem = document.createElement("li");
@@ -486,25 +512,9 @@ class FurzonaUI {
 		const timestamp = Date.parse(post.createdAt || post.updatedAt || "0");
 		listItem.dataset.date = String(timestamp);
 
-		const profileCard = document.createElement("section");
-		profileCard.className = "profile";
-		profileCard.style.cursor = "pointer";
-		const pfp = document.createElement("img");
-		pfp.classList.add("pfp");
-		pfp.src = this.furzona.getProfilePictureUrl(post.u);
-		pfp.alt = post.u.username;
-		pfp.dataset.transitionId = post.u.id;
-		profileCard.appendChild(pfp);
-
-		const username = document.createElement("p");
-		username.textContent = post.u.username;
-		profileCard.appendChild(username);
-
-		profileCard.onclick = (event) => {
-			event.stopPropagation();
-			this.registerVT({ avatar: [pfp, post.u.id], name: [username, post.u.id] });
-			this.openProfile(post.u);
-		};
+		const profileCard = this.createProfileCard(post.u);
+		const pfp = profileCard.querySelector(".pfp");
+		const username = profileCard.querySelector("p");
 		listItem.appendChild(profileCard);
 
 		const title = document.createElement("h2");
