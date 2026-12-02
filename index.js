@@ -16,21 +16,6 @@ if (postList instanceof HTMLUListElement) {
 		}
 	};
 
-	
-
-	const appendPosts = (posts) => {
-		let last = null;
-		for (const post of posts) {
-			if (!post || !post.id || renderedIds.has(post.id)) continue;
-			renderedIds.add(post.id);
-			feedPosts.push(post);
-			postList.appendChild(createPostElement(post));
-			last = post;
-		}
-		if (feedPosts.length > FEED_LIMIT) feedPosts.splice(0, feedPosts.length - FEED_LIMIT);
-		return last;
-	};
-
 	const restoreFeed = () => {
 		try {
 			const raw = sessionStorage.getItem(FEED_KEY);

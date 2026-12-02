@@ -183,6 +183,19 @@ class FurzonaUI {
 
 		return listItem;
 	};
+
+	appendPostsToList = (posts, list) => {
+		let last = null;
+		for (const post of posts) {
+			if (!post || !post.id || renderedIds.has(post.id)) continue;
+			renderedIds.add(post.id);
+			feedPosts.push(post);
+			list.appendChild(createPostElement(post));
+			last = post;
+		}
+		if (feedPosts.length > FEED_LIMIT) feedPosts.splice(0, feedPosts.length - FEED_LIMIT);
+		return last;
+	};
 	
 	/**
 	 * Shared View-Transitions manager.
