@@ -101,7 +101,13 @@ function precompressedMiddleware(root: string, base: string) {
 				else next(error);
 			});
 			stream.pipe(response);
-		}).catch(next);
+		}).catch(error => {
+			if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+				next();
+				return;
+			}
+			next(error instanceof Error ? error : new Error(String(error)));
+		});
 	};
 }
 
