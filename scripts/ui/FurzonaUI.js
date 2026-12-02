@@ -449,10 +449,10 @@ class FurzonaUI {
 		return button;
 	};
 
-	/** @param {FurzonaUserBase} user */
-	createProfileCard = (user) => {
-		const profileCard = document.createElement("section");
-		profileCard.className = "profile";
+	/** @param {FurzonaUserBase} user @param {{ asListItem?: boolean }} [options] */
+	createProfileCard = (user, { asListItem = false } = {}) => {
+		const profileCard = document.createElement(asListItem ? "li" : "section");
+		profileCard.className = asListItem ? "profile profile-list-item card" : "profile";
 		profileCard.style.cursor = "pointer";
 
 		const pfp = document.createElement("img");

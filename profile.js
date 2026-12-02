@@ -194,10 +194,7 @@ function renderProfile(profile) {
 
 				list.replaceChildren();
 				users.forEach(user => {
-					const item = document.createElement("li");
-					item.className = "card profile-list-item";
-					item.appendChild(window.ui.createProfileCard(user));
-					list.appendChild(item);
+					list.appendChild(window.ui.createProfileCard(user, { asListItem: true }));
 				});
 			} catch (error) {
 				console.error(`Failed to load ${label.toLowerCase()}:`, error);
