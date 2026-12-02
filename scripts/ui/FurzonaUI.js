@@ -54,8 +54,45 @@ class FurzonaPostListView {
 
 	/** @param {(date: number) => Promise<FurzonaPost[]>} postLoader */
 	constructor(postLoader) {
-
+		this.postLoader = postLoader;
 	}
+
+	const loadPosts = (date) => {
+		if (isLoading || !hasMorePosts) return;
+		isLoading = true;
+
+		furzona.getPosts(date).then(posts => {
+			if (!posts || posts.length === 0) {
+				hasMorePosts = false;
+				isLoading = false;
+				return;
+			}
+
+			const lastPost = ui.appendPostsToList(posts, postList);
+			persistFeed();
+
+			const lastDate = lastPost?.createdAt || lastPost?.updatedAt || null;
+			if (!lastDate) hasMorePosts = false;
+			isLoading = false;
+		}).catch(error => {
+			console.error("Failed to load posts:", error);
+			hasMorePosts = false;
+			isLoading = false;
+		});
+	};
+
+	window.addEventListener("scroll", () => {
+		const reachedBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 200;
+		if (!reachedBottom) return;
+
+		const lastPost = postList.lastElementChild;
+		const lastDate = lastPost instanceof HTMLElement ? Number(lastPost.dataset.date) : null;
+		if (lastDate) {
+			loadPosts(lastDate);
+		} else {
+			loadPosts();
+		}
+	});
 }
 
 class FurzonaUI {
