@@ -60,7 +60,6 @@ html, body, * {
 	scrollbar-color: #2d3240 #16181D;
 	overscroll-behavior-x: auto;
 	overscroll-behavior-y: contain;
-	min-height: 100%;
 }
 *::-webkit-scrollbar { width: 20px; height: 20px; }
 *::-webkit-scrollbar-track { background: #16181D; }
@@ -406,7 +405,7 @@ input { flex: 1; }
 #search-empty { max-width: 640px; margin: 0 auto; text-align: center; }
 
 .tab-container {
-	margin-top: 5px;
+	margin-top: 20px;
 }
 .tab-control > form { justify-content: space-evenly; }
 .tab-control > form input { width: 100%; }
