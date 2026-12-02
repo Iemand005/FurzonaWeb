@@ -214,6 +214,7 @@ function renderProfile(profile) {
 	tabs.addTab(archivedPosts.list, "Archived", archivedPosts.load);
 	tabs.addTab(followers.list, "Followers", followers.load);
 	tabs.addTab(following.list, "Following", following.load);
+	tabs.restoreFromHash();
 	
 };
 
