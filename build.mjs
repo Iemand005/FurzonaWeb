@@ -56,6 +56,15 @@ const HTML_FILES = [
 	"settings.html"
 ];
 
+const SPECULATIVE_PREFETCH_PATHS = [
+	"./",
+	"./posts.html",
+	"./search.html",
+	"./login.html",
+	"./create-post.html",
+	"./settings.html"
+];
+
 const COMPRESSIBLE_EXTENSIONS = new Set([".html", ".js", ".css", ".json", ".svg"]);
 
 const STATIC_FILES = [
@@ -182,8 +191,9 @@ function countPageScriptReferences() {
  * Replace the shared + page script tags with the built files.
  * @param {string} html
  * @param {{ core: string, pages: Record<string, { hash: string, code: string, inline: boolean, references: number }> }} hashes
+ * @param {string} file
  */
-function rewriteHtml(html, hashes) {
+function rewriteHtml(html, hashes, file) {
 	const rewritten = html.replace(/^([ \t]*)<script\b([^>]*)><\/script>[ \t]*$/gm, (line, indent, attrs) => {
 		const source = attrs.match(/\bsrc="([^"]+)"/);
 		if (!source) return line;
@@ -211,7 +221,14 @@ function rewriteHtml(html, hashes) {
 		return line;
 	});
 
-	return rewritten.replace(/\n{3,}/g, "\n\n");
+	const currentPath = file === "index.html" ? "./" : `./${file}`;
+	const prefetchLinks = SPECULATIVE_PREFETCH_PATHS
+		.filter(path => path !== currentPath)
+		.map(path => `\t<link rel="prefetch" href="${path}">`)
+		.join("\n");
+	const withPrefetches = rewritten.replace("</head>", `${prefetchLinks}\n</head>`);
+
+	return withPrefetches.replace(/\n{3,}/g, "\n\n");
 }
 
 /**
@@ -283,7 +300,7 @@ async function main() {
 	// 3. HTML with rewritten script tags.
 	for (const file of HTML_FILES) {
 		const html = fs.readFileSync(path.join(ROOT, file), "utf8");
-		fs.writeFileSync(path.join(DIST, file), rewriteHtml(html, hashes));
+		fs.writeFileSync(path.join(DIST, file), rewriteHtml(html, hashes, file));
 	}
 
 	// 4. Static files and assets.

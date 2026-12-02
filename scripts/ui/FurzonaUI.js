@@ -3,35 +3,6 @@ function goHome() {
 	window.location.href = "index.html"
 }
 
-function addSpeculativePreloads() {
-	const baseUrl = new URL("./", document.baseURI);
-	const currentUrl = new URL(window.location.href);
-	const urls = ["./", "./posts.html", "./search.html", "./login.html", "./create-post.html", "./settings.html"]
-		.map(path => new URL(path, baseUrl))
-		.filter(url => url.pathname !== currentUrl.pathname &&
-			!(url.pathname === baseUrl.pathname && currentUrl.pathname === `${baseUrl.pathname}index.html`))
-		.map(url => url.href);
-
-	if (typeof HTMLScriptElement !== "undefined" && HTMLScriptElement.supports?.("speculationrules")) {
-		const rules = document.createElement("script");
-		rules.type = "speculationrules";
-		rules.textContent = JSON.stringify({
-			prefetch: [{ source: "list", urls }]
-		});
-		document.head.append(rules);
-		return;
-	}
-
-	for (const url of urls) {
-		const link = document.createElement("link");
-		link.rel = "prefetch";
-		link.href = url;
-		document.head.append(link);
-	}
-}
-
-addSpeculativePreloads();
-
 /**
  * @param {string} str
  * @param {string} suffix
