@@ -24,5 +24,14 @@
 	"typescript.inlayHints.parameterNames.enabled": "all",
 	"javascript.inlayHints.parameterNames.enabled": "all",
 	"js/ts.inlayHints.parameterTypes.enabled": true,
-	"liveServer.settings.port": 5501
+	"liveServer.settings.port": 5501,
+	"C_Cpp.inlayHints.autoDeclarationTypes.showOnLeft": true,
+	"C_Cpp.inlayHints.autoDeclarationTypes.enabled": true,
+	"C_Cpp.inlayHints.parameterNames.enabled": true,
+	"C_Cpp.inlayHints.referenceOperator.enabled": true,
+	"C_Cpp.inlayHints.referenceOperator.showSpace": true,
+	"js/ts.inlayHints.enumMemberValues.enabled": true,
+	"js/ts.inlayHints.functionLikeReturnTypes.enabled": true,
+	"js/ts.inlayHints.propertyDeclarationTypes.enabled": true,
+	"js/ts.inlayHints.variableTypes.enabled": true
 }
