@@ -50,6 +50,10 @@ class FurzonaNavigator {
 
 }
 
+class FurzonaUI {
+	
+}
+
 /**
  * Shared View-Transitions manager.
  *
