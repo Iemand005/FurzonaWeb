@@ -4,11 +4,11 @@
 // aggressively. Initialize it first with `git submodule update --init dist`.
 //
 //   dist/scripts/furzona-core.js   Furzona API + Furzona UI (shared by every page)
-//   dist/scripts/<page>.js         one minified script per page
+//   dist/scripts/preload.js        minified helper shared by multiple pages
 //
 // The core is identical on every page, so navigating between pages reuses the
-// cached file instead of downloading the API/UI again. Page scripts are kept
-// separate on purpose: editing `index.js` doesn't invalidate the core cache.
+// cached file instead of downloading the API/UI again. Scripts used by one
+// page are inlined into that page's HTML; scripts shared by pages stay external.
 //
 // Run with: npm run build
 
@@ -30,7 +30,7 @@ const CORE_SOURCES = [
 	"vt-types.js"
 ];
 
-/** Page scripts that become their own tiny minified files. */
+/** Page scripts; scripts referenced by multiple HTML files stay external. */
 const PAGE_SCRIPTS = [
 	"index.js",
 	"posts.js",
@@ -117,8 +117,9 @@ function listFiles(dir, prefix = "") {
 	return files;
 }
 
-/** Minify a classic script into `dist/scripts`. */
+/** Minify a classic script to an output file. */
 async function minifyScript(sourceFile, outFile) {
+	ensureDir(path.dirname(outFile));
 	await build({
 		input: path.join(ROOT, sourceFile),
 		output: {
@@ -134,10 +135,27 @@ async function minifyScript(sourceFile, outFile) {
 	return fs.readFileSync(outFile, "utf8");
 }
 
+function countPageScriptReferences() {
+	const references = new Map(PAGE_SCRIPTS.map(file => [file, 0]));
+
+	for (const file of HTML_FILES) {
+		const html = fs.readFileSync(path.join(ROOT, file), "utf8");
+		for (const [, attrs] of html.matchAll(/<script\b([^>]*)>/g)) {
+			const source = attrs.match(/\bsrc="([^"]+)"/);
+			if (!source) continue;
+
+			const src = source[1].replace(/^\.\//, "").split("?")[0];
+			if (references.has(src)) references.set(src, references.get(src) + 1);
+		}
+	}
+
+	return references;
+}
+
 /**
  * Replace the shared + page script tags with the built files.
  * @param {string} html
- * @param {{ core: string, pages: Record<string, string> }} hashes
+ * @param {{ core: string, pages: Record<string, { hash: string, code: string, inline: boolean, references: number }> }} hashes
  */
 function rewriteHtml(html, hashes) {
 	const rewritten = html.replace(/^([ \t]*)<script\b([^>]*)><\/script>[ \t]*$/gm, (line, indent, attrs) => {
@@ -153,8 +171,14 @@ function rewriteHtml(html, hashes) {
 		// Folded into the core bundle.
 		if (src === "scripts/ui/FurzonaUI.js" || src === "vt-types.js") return "";
 
-		if (hashes.pages[src]) {
-			const nextAttrs = attrs.replace(/\bsrc="[^"]+"/, `src="scripts/${src}?v=${hashes.pages[src]}"`);
+		const page = hashes.pages[src];
+		if (page?.inline) {
+			const code = page.code.replace(/<\/script/gi, "<\\/script");
+			return `${indent}<script>document.addEventListener("DOMContentLoaded",function(){${code}});</script>`;
+		}
+
+		if (page) {
+			const nextAttrs = attrs.replace(/\bsrc="[^"]+"/, `src="scripts/${src}?v=${page.hash}"`);
 			return `${indent}<script${nextAttrs}></script>`;
 		}
 
@@ -178,7 +202,9 @@ function buildServiceWorker(hashes, assetFiles) {
 		"./manifest.json",
 		"./hta-localstorage.js",
 		`./scripts/furzona-core.js?v=${hashes.core}`,
-		...PAGE_SCRIPTS.map(file => `./scripts/${file}?v=${hashes.pages[file]}`),
+		...PAGE_SCRIPTS
+			.filter(file => hashes.pages[file].references > 1)
+			.map(file => `./scripts/${file}?v=${hashes.pages[file].hash}`),
 		"./ScrollTabs/ScrollTabs.js",
 		"./ScrollTabs/scroll-tabs.css",
 		...assetFiles
@@ -208,17 +234,23 @@ async function main() {
 	fs.writeFileSync(coreTemp, coreSource);
 	const coreCode = await minifyScript(path.relative(ROOT, coreTemp), path.join(SCRIPTS_OUT, "furzona-core.js"));
 
-	// 2. Build one small script per page.
+	// 2. Minify page scripts and inline those used by exactly one HTML file.
+	const pageScriptReferences = countPageScriptReferences();
+	const pageScripts = {};
 	/** @type {Record<string, string>} */
 	const pageHashes = {};
 	for (const file of PAGE_SCRIPTS) {
-		const code = await minifyScript(file, path.join(SCRIPTS_OUT, file));
-		pageHashes[file] = hashText(code);
+		const code = await minifyScript(file, path.join(TMP, "page-scripts", file));
+		const hash = hashText(code);
+		const references = pageScriptReferences.get(file) || 0;
+		pageHashes[file] = hash;
+		pageScripts[file] = { code, hash, inline: references === 1, references };
+		if (references > 1) fs.writeFileSync(path.join(SCRIPTS_OUT, file), code);
 	}
 
 	const hashes = {
 		core: hashText(coreCode),
-		pages: pageHashes,
+		pages: pageScripts,
 		build: hashText(coreCode + PAGE_SCRIPTS.map(file => pageHashes[file]).join(""))
 	};
 
@@ -244,14 +276,17 @@ async function main() {
 
 	const size = (file) => (fs.statSync(file).size / 1024).toFixed(1) + " kB";
 	const coreSize = size(path.join(SCRIPTS_OUT, "furzona-core.js"));
-	const pageSize = PAGE_SCRIPTS.reduce(
+	const sharedPageScripts = PAGE_SCRIPTS.filter(file => pageScriptReferences.get(file) > 1);
+	const pageSize = sharedPageScripts.reduce(
 		(total, file) => total + fs.statSync(path.join(SCRIPTS_OUT, file)).size,
 		0
 	);
+	const inlinedPageScripts = PAGE_SCRIPTS.filter(file => pageScriptReferences.get(file) === 1).length;
 
 	console.log(`Built dist/`);
 	console.log(`  scripts/furzona-core.js  ${coreSize} (shared, cache-friendly)`);
-	console.log(`  ${PAGE_SCRIPTS.length} page scripts         ${(pageSize / 1024).toFixed(1)} kB total`);
+	console.log(`  ${inlinedPageScripts} page scripts         inlined into HTML`);
+	console.log(`  ${sharedPageScripts.length} shared scripts       ${(pageSize / 1024).toFixed(1)} kB total`);
 	console.log(`  core hash                ${hashes.core}`);
 }
 
