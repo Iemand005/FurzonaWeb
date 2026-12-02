@@ -404,6 +404,9 @@ input { flex: 1; }
    ============================================================ */
 #search-empty { max-width: 640px; margin: 0 auto; text-align: center; }
 
+.tab-header {
+	padding: 0 12px
+}
 .tab-container {
 	margin-top: 20px;
 }
