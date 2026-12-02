@@ -170,14 +170,22 @@ class Furzona extends RequestService {
 	async getUserPosts(/** @type {string} */userId, /** @type {number} */date = 0, /** @type {string} */category) { return this.post(["posts", userId], { date: date || undefined, category }); }
 	async createPost(/** @type {PostType} */type, /** @type {Omit<CreatePostRequest, "type">} */fields = {}) { return this.post("post", { type, ...fields }); }
 	async createUser(/** @type {string} */email, /** @type {string} */password) { return this.post("user", { email, password, gte16: true }); }
-	async getProfile(/** @type {string} */id) { return this.get(["profile", id]); }
-	async getPost(/** @type {string} */id) { return this.get(["post", id]); }
-	async likePost(/** @type {string} */post) { return this.post("favorite", { post }); }
-	async unlikePost(/** @type {string} */post) { return this.post("unfavorite", { post }); }
-	async likeComment(/** @type {string} */comment) { return this.post("likeComment", { comment }); }
-	async unlikeComment(/** @type {string} */comment) { return this.post("unlikeComment", { comment }); }
-	async getComments(/** @type {string} */post) { return this.post(["commentLevels", post]); }
-	async createComment(/** @type {string} */post, /** @type {string} */content) { return this.post("comment", { post, content }); }
+	/** @param {string} id */
+	async getProfile(id) { return this.get(["profile", id]); }
+	/** @param {string} id */
+	async getPost(id) { return this.get(["post", id]); }
+	/** @param {string} post */
+	async likePost(post) { return this.post("favorite", { post }); }
+	/** @param {string} post */
+	async unlikePost(post) { return this.post("unfavorite", { post }); }
+	/** @param {string} comment */
+	async likeComment(comment) { return this.post("likeComment", { comment }); }
+	/** @param {string} comment */
+	async unlikeComment(comment) { return this.post("unlikeComment", { comment }); }
+	/** @param {string} post */
+	async getComments(post) { return this.post(["commentLevels", post]); }
+	/** @param {string} post */
+	async createComment(post, /** @type {string} */content) { return this.post("comment", { post, content }); }
 	async follow(/** @type {string} */userId) { return this.post("follow", { userId }); }
 	async unfollow(/** @type {string} */userId) { return this.post("unfollow", { userId }); }
 	async block(/** @type {string} */userId) { return this.post("block", { user: userId }); }
