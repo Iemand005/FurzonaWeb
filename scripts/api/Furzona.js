@@ -166,7 +166,7 @@ class Furzona extends RequestService {
 	 * @param {number} date
 	 * @param {string} [category]
 	 */
-	async getPosts(/** @type {number} */date = 0, /** @type {string | undefined} */category) { if (!category) return this.post("posts", date ? { date } : {}); return this.post("posts", { date: date || undefined, category }); }
+	async getPosts(date = 0, category) { if (!category) return this.post("posts", date ? { date } : {}); return this.post("posts", { date: date || undefined, category }); }
 	async getUserPosts(/** @type {string} */userId, /** @type {number} */date = 0, /** @type {string} */category) { return this.post(["posts", userId], { date: date || undefined, category }); }
 	async createPost(/** @type {PostType} */type, /** @type {Omit<CreatePostRequest, "type">} */fields = {}) { return this.post("post", { type, ...fields }); }
 	async createUser(/** @type {string} */email, /** @type {string} */password) { return this.post("user", { email, password, gte16: true }); }
