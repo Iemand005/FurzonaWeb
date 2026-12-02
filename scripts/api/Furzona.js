@@ -184,8 +184,11 @@ class Furzona extends RequestService {
 	async unlikeComment(comment) { return this.post("unlikeComment", { comment }); }
 	/** @param {string} post */
 	async getComments(post) { return this.post(["commentLevels", post]); }
-	/** @param {string} post */
-	async createComment(post, /** @type {string} */content) { return this.post("comment", { post, content }); }
+	/**
+	 * @param {string} post
+	 * @param {string} content
+	 */
+	async createComment(post, content) { return this.post("comment", { post, content }); }
 	async follow(/** @type {string} */userId) { return this.post("follow", { userId }); }
 	async unfollow(/** @type {string} */userId) { return this.post("unfollow", { userId }); }
 	async block(/** @type {string} */userId) { return this.post("block", { user: userId }); }
