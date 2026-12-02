@@ -16,69 +16,7 @@ if (postList instanceof HTMLUListElement) {
 		}
 	};
 
-	const createPostElement = (/** @type {FurzonaPost} */post) => {
-		const listItem = document.createElement("li");
-		listItem.className = "post card";
-		listItem.dataset.postId = post.id;
-		const timestamp = Date.parse(post.createdAt || post.updatedAt || "0");
-		listItem.dataset.date = String(timestamp);
-
-		const profileCard = document.createElement("section");
-		profileCard.className = "profile";
-		profileCard.style.cursor = "pointer";
-		const pfp = document.createElement("img");
-		pfp.classList.add("pfp");
-		pfp.src = furzona.getProfilePictureUrl(post.u);
-		pfp.alt = post.u.username;
-		pfp.dataset.transitionId = post.u.id;
-		profileCard.appendChild(pfp);
-
-		profileCard.onclick = (event) => {
-			event.stopPropagation();
-			window.registerVT({ avatar: [pfp, post.u.id], name: [username, post.u.id] });
-			window.openProfile(post.u);
-		};
-
-		const username = document.createElement("p");
-		username.textContent = post.u.username;
-		profileCard.appendChild(username);
-		listItem.appendChild(profileCard);
-
-		const title = document.createElement("h2");
-		title.textContent = post.t || "";
-		listItem.appendChild(title);
-
-		const description = [post.c, post.d].filter(Boolean).join("\n\n");
-		if (description) {
-			const descEl = document.createElement("p");
-			descEl.className = "post-desc";
-			descEl.textContent = description;
-			listItem.appendChild(descEl);
-		}
-
-		let image = null;
-		if (post.m && post.m.length > 0) {
-			image = document.createElement("img");
-			image.src = furzona.getMediaUrl(post.m[0]);
-			image.alt = post.t || post.u.username || "Post image";
-			listItem.appendChild(image);
-		}
-
-const likeButton = createLikeButton(post, { liked: !!post.z });
-		listItem.appendChild(likeButton);
-
-		listItem.onclick = () => {
-			window.registerVT({
-				avatar: [pfp, post.u.id],
-				name: [username, post.u.id],
-				title: [title, post.id],
-				image: [image, post.id]
-			});
-			window.openPost(post, image?.src);
-		};
-
-		return listItem;
-	};
+	
 
 	const appendPosts = (posts) => {
 		let last = null;
