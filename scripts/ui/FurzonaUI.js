@@ -52,7 +52,7 @@ class FurzonaNavigator {
 
 class FurzonaPostList {
 
-	/** @param {(date: number) => Promise<PostList[]>} postLoader  */
+	/** @param {(date: number) => Promise<FurzonaPost[]>} postLoader */
 	constructor(postLoader) {
 
 	}
