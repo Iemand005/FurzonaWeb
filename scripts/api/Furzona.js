@@ -189,10 +189,14 @@ class Furzona extends RequestService {
 	 * @param {string} content
 	 */
 	async createComment(post, content) { return this.post("comment", { post, content }); }
-	async follow(/** @type {string} */userId) { return this.post("follow", { userId }); }
-	async unfollow(/** @type {string} */userId) { return this.post("unfollow", { userId }); }
-	async block(/** @type {string} */userId) { return this.post("block", { user: userId }); }
-	async unblock(/** @type {string} */userId) { return this.post("unblock", { user: userId }); }
+	/** @param {string} userId */
+	async follow(userId) { return this.post("follow", { userId }); }
+	/** @param {string} userId */
+	async unfollow(userId) { return this.post("unfollow", { userId }); }
+	/** @param {string} userId */
+	async block(userId) { return this.post("block", { user: userId }); }
+	/** @param {string} userId */
+	async unblock(userId) { return this.post("unblock", { user: userId }); }
 	async banUser(/** @type {string} */userId, /** @type {string} */reason, /** @type {number} */period) { return this.post("ban", { userId, reason, period }); }
 	async unbanUser(/** @type {string} */userId) { return this.post("unban", { userId }); }
 	async getUser(/** @type {string} */id) { return this.get(["user", id]); }
