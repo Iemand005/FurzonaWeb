@@ -66,6 +66,19 @@ const POLYFILLS = [
 
 const removeDir = (dir) => fs.rmSync(dir, { recursive: true, force: true });
 const ensureDir = (dir) => fs.mkdirSync(dir, { recursive: true });
+
+/**
+ * Clear the generated output without touching the submodule's `.git` entry.
+ * `dist/` is its own repository, so removing the directory wholesale would
+ * break the parent repo's submodule link.
+ */
+function cleanDist(dir) {
+	if (!fs.existsSync(dir)) return;
+	for (const entry of fs.readdirSync(dir)) {
+		if (entry === ".git") continue;
+		fs.rmSync(path.join(dir, entry), { recursive: true, force: true });
+	}
+}
 const hashText = (text) => createHash("sha256").update(text).digest("hex").slice(0, 10);
 
 function copyFile(from, to) {
@@ -173,7 +186,7 @@ function buildServiceWorker(hashes, assetFiles) {
 }
 
 async function main() {
-	removeDir(DIST);
+	cleanDist(DIST);
 	removeDir(TMP);
 	ensureDir(TMP);
 	ensureDir(SCRIPTS_OUT);
