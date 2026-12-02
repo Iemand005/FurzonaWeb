@@ -405,13 +405,16 @@ input { flex: 1; }
    ============================================================ */
 #search-empty { max-width: 640px; margin: 0 auto; text-align: center; }
 
+.tab-container {
+	margin-top: 5px;
+}
 .tab-control > form { justify-content: space-evenly; }
 .tab-control > form input { width: 100%; }
 .tab-control > .tab-contents { display: flex; width: 100%; overflow-x: scroll; }
 .tab-contents > li { width: 100%; flex: 0 0 auto; flex-shrink: 0; }
 .tab-button {
 	border-bottom-left-radius: 0;
-	border-bottom-irght-radius: 0;
+	border-bottom-right-radius: 0;
 }
 
 /* Spacing helper for gap-capable browsers */
