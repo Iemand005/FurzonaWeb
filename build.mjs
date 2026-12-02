@@ -9,6 +9,7 @@
 // The core is identical on every page, so navigating between pages reuses the
 // cached file instead of downloading the API/UI again. Scripts used by one
 // page are inlined into that page's HTML; scripts shared by pages stay external.
+// The build creates Brotli and gzip sidecars for text assets.
 //
 // Run with: npm run build
 
@@ -74,7 +75,7 @@ const removeDir = (dir) => fs.rmSync(dir, { recursive: true, force: true });
 const ensureDir = (dir) => fs.mkdirSync(dir, { recursive: true });
 
 /**
- * Clear the generated output without touching the submodule's `.git` entry.
+ * Clear generated output while preserving submodule metadata and debug.log.
  * `dist/` is its own repository, so removing the directory wholesale would
  * break the parent repo's submodule link.
  */
