@@ -1,4 +1,4 @@
-const CACHE_NAME = 'app-cache-v3';
+const CACHE_NAME = 'app-cache-v4';
 const MEDIA_CACHE_NAME = 'media-cache-v1';
 const ASSETS = [
 	'./',
@@ -10,6 +10,7 @@ const ASSETS = [
 	'./posts.html',
 	'./create-post.html',
 	'./style.css',
+	'./manifest.json',
 	'./index.js',
 	'./post.js',
 	'./posts.js',
@@ -18,19 +19,22 @@ const ASSETS = [
 	'./profile.js',
 	'./login.js',
 	'./search.js',
-	'./nav.js',
-	'./like.js',
-	'./Furzona.js',
 	'./vt-types.js',
-	'./Assets/arrow-left.svg',
-	'./Assets/arrow-right.svg',
-	'./Assets/menu.svg',
-	'./Assets/search.svg',
-	'./Assets/heart.svg',
-	'./Assets/heart-liked.svg',
-	'./Assets/home.svg',
-	'./Logo.png',
-	'./Logo-192.png'
+	'./hta-localstorage.js',
+	'./scripts/api/Furzona.js',
+	'./scripts/ui/FurzonaUI.js',
+	'./ScrollTabs/ScrollTabs.js',
+	'./ScrollTabs/scroll-tabs.css',
+	'./assets/arrow-left.svg',
+	'./assets/arrow-right.svg',
+	'./assets/menu.svg',
+	'./assets/search.svg',
+	'./assets/heart.svg',
+	'./assets/heart-liked.svg',
+	'./assets/home.svg',
+	'./assets/profile_default.png',
+	'./assets/Logo.png',
+	'./assets/Logo-192.png'
 ];
 
 const LONG_TTL = 'public, max-age=31536000, immutable';

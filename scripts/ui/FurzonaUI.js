@@ -4,27 +4,32 @@ function goHome() {
 }
 
 /**
- * @param {string} str 
- * @param {string} suffix 
+ * @param {string} str
+ * @param {string} suffix
  */
 function endsWith(str, suffix) {
-  return str.slice(-suffix.length) === suffix;
+	return str.slice(-suffix.length) === suffix;
 }
 
 class FurzonaNavigator {
+
+	/** @param {Furzona} [furzona] */
+	constructor(furzona = window.furzona) {
+		this.furzona = furzona;
+	}
 
 	/**
 	 * Navigate to the profile page, deriving the URL params from a user object.
 	 * Accepts either a user with raw `i`/`b` media ids, or pre-resolved
 	 * `avatar`/`banner` values when those ids aren't available.
-	 * @param {{ id?: string, i?: string, b?: string, username?: string, avatar?: string, banner?: string|number } | null | undefined} user
+	 * @param {{ id?: string, i?: string|null, b?: string|null, username?: string, avatar?: string, banner?: string|number } | null | undefined} user
 	 */
 	openProfile = (user) => {
 		if (!user || !user.id) return;
 		const params = new URLSearchParams({ id: user.id });
-		if (user.i) params.set("avatar", furzona.getProfilePictureUrl(user));
+		if (user.i) params.set("avatar", this.furzona.getMediaUrl(user.i));
 		else if (user.avatar) params.set("avatar", user.avatar);
-		params.set("banner", user.b ? furzona.getMediaUrl(user.b) : user.banner || 0);
+		params.set("banner", user.b ? this.furzona.getMediaUrl(user.b) : user.banner || 0);
 		if (user.username) params.set("username", user.username);
 		window.location.href = "profile.html?" + params.toString();
 	};
@@ -32,7 +37,7 @@ class FurzonaNavigator {
 	/**
 	 * Navigate to the post page, deriving the URL params from a post object.
 	 * An optional pre-resolved `imageUrl` overrides the media derived from `post.m`.
-	 * @param {{ id?: string, u?: { id?: string, i?: string, username?: string }, t?: string, m?: string[] } | null | undefined} post
+	 * @param {{ id?: string, u?: { id?: string, i?: string|null, username?: string }, t?: string, m?: string[] } | null | undefined} post
 	 * @param {string} [imageUrl]
 	 */
 	openPost = (post, imageUrl) => {
@@ -40,70 +45,336 @@ class FurzonaNavigator {
 		const u = post.u || {};
 		const params = new URLSearchParams({ id: post.id });
 		if (u.id) params.set("author", u.id);
-		if (u.i) params.set("avatar", furzona.getProfilePictureUrl(u));
+		if (u.i) params.set("avatar", this.furzona.getMediaUrl(u.i));
 		if (u.username) params.set("username", u.username);
 		if (post.t) params.set("title", post.t);
 		if (imageUrl) params.set("img", imageUrl);
-		else if (post.m && post.m.length) params.set("img", furzona.getMediaUrl(post.m[0]));
+		else if (post.m && post.m.length) params.set("img", this.furzona.getMediaUrl(post.m[0]));
 		window.location.href = "post.html?" + params.toString();
 	};
 
 }
 
+/**
+ * A plain, date-cursor driven post list.
+ *
+ * ```js
+ * const feed = new FurzonaPostListView({
+ *   list: document.getElementById("posts-list"),
+ *   loadPosts: (date) => furzona.getPosts(date)
+ * });
+ * feed.start();
+ * ```
+ *
+ * `loadPosts` receives the date of the last (oldest) post that was already
+ * rendered and must resolve with the next page of posts. Whenever the element
+ * that actually scrolls reaches the bottom, the same callback is called again
+ * with the newest cursor.
+ */
 class FurzonaPostListView {
 
-	/** @param {(date: number) => Promise<FurzonaPost[]>} postLoader */
-	constructor(postLoader) {
-		this.postLoader = postLoader;
+	/**
+	 * @param {HTMLUListElement | {
+	 *   list: HTMLUListElement,
+	 *   loadPosts: (date?: number) => Promise<FurzonaPost[]>,
+	 *   ui?: FurzonaUI,
+	 *   scrollTarget?: HTMLElement | Window | null,
+	 *   threshold?: number,
+	 *   feedLimit?: number,
+	 *   emptyText?: string,
+	 *   persistKey?: string | null,
+	 *   restoreOnBack?: boolean,
+	 *   onUpdate?: ((view: FurzonaPostListView, posts: FurzonaPost[]) => void) | null,
+	 *   onError?: ((error: unknown) => void) | null
+	 * }} listOrOptions
+	 * @param {(date?: number) => Promise<FurzonaPost[]>} [loadPosts]
+	 * @param {object} [extra]
+	 */
+	constructor(listOrOptions, loadPosts, extra = {}) {
+		const options = listOrOptions instanceof HTMLElement
+			? { list: listOrOptions, loadPosts, ...extra }
+			: (listOrOptions || {});
+
+		if (!(options.list instanceof HTMLUListElement)) {
+			throw new TypeError("FurzonaPostListView needs a <ul> element passed as `list`.");
+		}
+		if (typeof options.loadPosts !== "function") {
+			throw new TypeError("FurzonaPostListView needs a `loadPosts(date)` callback.");
+		}
+
+		this.list = options.list;
+		this.loadPosts = options.loadPosts;
+		this.ui = options.ui || window.ui || new FurzonaUI(window.furzona);
+		this.threshold = typeof options.threshold === "number" ? options.threshold : 200;
+		this.feedLimit = typeof options.feedLimit === "number" ? options.feedLimit : 60;
+		this.emptyText = options.emptyText || "";
+		this.persistKey = options.persistKey || null;
+		this.restoreOnBack = options.restoreOnBack !== false;
+		this.onUpdate = options.onUpdate || null;
+		this.onError = options.onError || null;
+
+		/** Cursor passed to the API: timestamp (ms) of the oldest rendered post. */
+		this.lastDate = 0;
+		this.isLoading = false;
+		this.hasMore = true;
+
+		/** @type {HTMLElement | Window | null} */
+		this._scrollTargetOption = options.scrollTarget || null;
+		/** @type {HTMLElement | Window | null} */
+		this._scrollTarget = null;
+		this._attached = false;
+		this._raf = 0;
+		/** @type {HTMLLIElement | null} */
+		this._emptyEl = null;
+
+		this._state = this.ui.getListState(this.list);
+		this._handleScroll = this._handleScroll.bind(this);
 	}
 
-	loadPosts = (date) => {
-		if (isLoading || !hasMorePosts) return;
-		isLoading = true;
+	/** @returns {FurzonaPost[]} */
+	get posts() { return this._state.posts; }
 
-		postLoader(date).then(posts => {
-			if (!posts || posts.length === 0) {
-				hasMorePosts = false;
-				isLoading = false;
-				return;
-			}
+	/** @returns {Set<string>} */
+	get renderedIds() { return this._state.renderedIds; }
 
-			const lastPost = ui.appendPostsToList(posts, postList);
-			persistFeed();
-
-			const lastDate = lastPost?.createdAt || lastPost?.updatedAt || null;
-			if (!lastDate) hasMorePosts = false;
-			isLoading = false;
-		}).catch(error => {
-			console.error("Failed to load posts:", error);
-			hasMorePosts = false;
-			isLoading = false;
-		});
-	};
-
-	window.addEventListener("scroll", () => {
-		const reachedBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 200;
-		if (!reachedBottom) return;
-
-		const lastPost = postList.lastElementChild;
-		const lastDate = lastPost instanceof HTMLElement ? Number(lastPost.dataset.date) : null;
-		if (lastDate) {
-			loadPosts(lastDate);
-		} else {
-			loadPosts();
+	/** Attach the scroll listener and load the first page. */
+	start() {
+		this.attach();
+		if (this.persistKey && this.restoreOnBack && this._cameFromContentPage()) {
+			this.restoreFromStorage();
 		}
-	});
+		return this.load(this.lastDate || undefined);
+	}
+
+	/** Attach the scroll/resize listeners to whatever element actually scrolls. */
+	attach() {
+		if (this._attached) return;
+		this._scrollTarget = this._resolveScrollTarget();
+		this._scrollTarget.addEventListener("scroll", this._handleScroll, { passive: true });
+		window.addEventListener("resize", this._handleScroll, { passive: true });
+		this._attached = true;
+	}
+
+	detach() {
+		if (!this._attached || !this._scrollTarget) return;
+		this._scrollTarget.removeEventListener("scroll", this._handleScroll);
+		window.removeEventListener("resize", this._handleScroll);
+		this._attached = false;
+	}
+
+	destroy() {
+		this.detach();
+		if (this._raf) {
+			cancelAnimationFrame(this._raf);
+			this._raf = 0;
+		}
+	}
+
+	/** Forget all rendered posts and start over with the next `start()`. */
+	reset() {
+		this.detach();
+		this.list.replaceChildren();
+		this._state = this.ui.resetListState(this.list);
+		this.lastDate = 0;
+		this.isLoading = false;
+		this.hasMore = true;
+		this._emptyEl = null;
+	}
+
+	/**
+	 * Load the next page. Omit `date` to ask for the newest page.
+	 * @param {number} [date]
+	 * @returns {Promise<FurzonaPost[]>}
+	 */
+	async load(date = this.lastDate || undefined) {
+		if (this.isLoading || !this.hasMore) return [];
+		this.isLoading = true;
+		this.list.setAttribute("aria-busy", "true");
+
+		/** @type {FurzonaPost[]} */
+		let posts;
+		try {
+			posts = await this.loadPosts(date) || [];
+		} catch (error) {
+			this.isLoading = false;
+			this.list.removeAttribute("aria-busy");
+			this.hasMore = false;
+			if (this.onError) this.onError(error);
+			else console.error("Failed to load posts:", error);
+			return [];
+		}
+
+		this.isLoading = false;
+		this.list.removeAttribute("aria-busy");
+
+		if (!Array.isArray(posts) || posts.length === 0) {
+			this.hasMore = false;
+			this._showEmpty();
+			return [];
+		}
+
+		this._hideEmpty();
+		const { added } = this.ui.appendPostsToList(posts, this.list, {
+			state: this._state,
+			feedLimit: this.feedLimit
+		});
+
+		const cursorBefore = this.lastDate;
+		this._rememberDate(posts[posts.length - 1]);
+
+		// If the server keeps returning the same page we must stop scrolling.
+		if (!added && this.lastDate === cursorBefore) this.hasMore = false;
+
+		this._persist();
+		if (this.onUpdate) this.onUpdate(this, this._state.posts);
+		return posts;
+	}
+
+	/** Alias used by callers that want to trigger a page manually. */
+	loadMore() { return this.load(this.lastDate || undefined); }
+
+	/**
+	 * Add posts that were already fetched/cached without calling the API.
+	 * @param {FurzonaPost[]} posts
+	 * @returns {FurzonaPost[]}
+	 */
+	restore(posts) {
+		if (!Array.isArray(posts) || posts.length === 0) return this._state.posts;
+		this._hideEmpty();
+		this.ui.appendPostsToList(posts, this.list, { state: this._state, feedLimit: this.feedLimit });
+		this._rememberDate(posts[posts.length - 1]);
+		return this._state.posts;
+	}
+
+	/**
+	 * Store the current posts in sessionStorage so navigating back to the feed
+	 * can re-render them instantly.
+	 * @returns {FurzonaPost[]}
+	 */
+	restoreFromStorage() {
+		if (!this.persistKey) return [];
+		try {
+			const raw = sessionStorage.getItem(this.persistKey);
+			if (!raw) return [];
+			const posts = JSON.parse(raw);
+			if (!Array.isArray(posts)) return [];
+			return this.restore(posts);
+		} catch (error) {
+			console.warn("Could not restore list:", error);
+			return [];
+		}
+	}
+
+	_persist() {
+		if (!this.persistKey) return;
+		try {
+			sessionStorage.setItem(this.persistKey, JSON.stringify(this._state.posts));
+		} catch (error) {
+			console.warn("Could not persist list:", error);
+		}
+	}
+
+	_cameFromContentPage() {
+		const from = window.navigation?.activation?.from?.url;
+		if (!from) return false;
+		try {
+			const path = new URL(from).pathname;
+			return path.endsWith("post.html") || path.endsWith("profile.html");
+		} catch (error) {
+			return false;
+		}
+	}
+
+	/** @param {FurzonaPost | undefined} post */
+	_toTimestamp(post) {
+		if (!post) return 0;
+		const raw = post.createdAt || post.updatedAt;
+		if (!raw) return 0;
+		const timestamp = typeof raw === "number" ? raw : Date.parse(raw);
+		return Number.isFinite(timestamp) ? timestamp : 0;
+	}
+
+	/**
+	 * Keep the cursor at the oldest timestamp we have seen, so refreshed
+	 * ("newest") pages can't move it forward again.
+	 * @param {FurzonaPost | undefined} post
+	 */
+	_rememberDate(post) {
+		const timestamp = this._toTimestamp(post);
+		if (timestamp && (!this.lastDate || timestamp < this.lastDate)) this.lastDate = timestamp;
+	}
+
+	_resolveScrollTarget() {
+		if (this._scrollTargetOption) return this._scrollTargetOption;
+
+		let el = this.list.parentElement;
+		while (el && el !== document.body) {
+			if (el instanceof HTMLElement) {
+				const style = window.getComputedStyle(el);
+				const scrolls = /(auto|scroll|overlay)/.test(style.overflowY)
+					&& el.scrollHeight > el.clientHeight + 1;
+				if (scrolls) return el;
+			}
+			el = el.parentElement;
+		}
+		return window;
+	}
+
+	_handleScroll() {
+		if (this._raf) return;
+		this._raf = requestAnimationFrame(() => {
+			this._raf = 0;
+			if (this.isLoading || !this.hasMore) return;
+			if (!this._isAtBottom()) return;
+			this.load(this.lastDate || undefined);
+		});
+	}
+
+	_isAtBottom() {
+		const target = this._scrollTarget || window;
+		if (target === window || target === document || target === document.documentElement || target === document.body) {
+			const scroller = document.scrollingElement || document.documentElement;
+			return window.innerHeight + window.scrollY >= scroller.scrollHeight - this.threshold;
+		}
+		if (!(target instanceof HTMLElement)) return false;
+		return target.scrollTop + target.clientHeight >= target.scrollHeight - this.threshold;
+	}
+
+	_showEmpty() {
+		if (!this.emptyText || this.list.childElementCount > 0) return;
+		this._emptyEl = document.createElement("li");
+		this._emptyEl.className = "meta";
+		this._emptyEl.textContent = this.emptyText;
+		this.list.appendChild(this._emptyEl);
+	}
+
+	_hideEmpty() {
+		if (!this._emptyEl) return;
+		this._emptyEl.remove();
+		this._emptyEl = null;
+	}
 }
+
+/** View-transition roles shared by the pageswap/pagereveal handlers. */
+const vtRoles = ["avatar", "name", "title", "image"];
+/** @type {Record<string, [Element | null, string]> | null} */
+let vtOut = null;
 
 class FurzonaUI {
 
-	/** @param {Furzona} furzona */
-	constructor(furzona) {
+	/**
+	 * @param {Furzona} [furzona]
+	 * @param {FurzonaNavigator} [navigator]
+	 */
+	constructor(furzona = window.furzona, navigator = null) {
 		this.furzona = furzona;
+		this.navigator = navigator;
+		/** @type {WeakMap<Element, { renderedIds: Set<string>, posts: FurzonaPost[] }>} */
+		this._listStates = new WeakMap();
 	}
 
-	HEART_UNLIKED = "Assets/heart.svg";
-	HEART_LIKED = "Assets/heart-liked.svg";
+	HEART_UNLIKED = "assets/heart.svg";
+	HEART_LIKED = "assets/heart-liked.svg";
 
 	/** @param {unknown} result @returns {{ liked: boolean|null, likes: number|null }} */
 	normalize = (result) => {
@@ -122,15 +393,15 @@ class FurzonaUI {
 	};
 
 	createLikeButton = (post, { liked = false, onLike, onUnlike } = {}) => {
-		const handleLike = onLike || (() => furzona.likePost(post.id));
-		const handleUnlike = onUnlike || (() => furzona.unlikePost(post.id));
+		const handleLike = onLike || (() => this.furzona.likePost(post.id));
+		const handleUnlike = onUnlike || (() => this.furzona.unlikePost(post.id));
 
 		const button = document.createElement("button");
 		button.type = "button";
 		button.className = "like-btn";
 
 		const heart = document.createElement("img");
-		heart.src = liked ? HEART_LIKED : HEART_UNLIKED;
+		heart.src = liked ? this.HEART_LIKED : this.HEART_UNLIKED;
 		heart.alt = "";
 
 		const count = document.createElement("span");
@@ -148,11 +419,11 @@ class FurzonaUI {
 			liking = true;
 			try {
 				const result = liked ? await handleUnlike() : await handleLike();
-				const { liked: newLiked, likes: newLikes } = normalize(result);
+				const { liked: newLiked, likes: newLikes } = this.normalize(result);
 				if (newLiked !== null) {
 					liked = newLiked;
 					button.classList.toggle("liked", liked);
-					heart.src = liked ? HEART_LIKED : HEART_UNLIKED;
+					heart.src = liked ? this.HEART_LIKED : this.HEART_UNLIKED;
 				}
 				if (newLikes !== null) count.textContent = String(newLikes);
 			} catch (error) {
@@ -165,7 +436,8 @@ class FurzonaUI {
 		return button;
 	};
 
-	createPostElement(/** @type {FurzonaPost} */post) {
+	/** @param {FurzonaPost} post */
+	createPostElement = (post) => {
 		const listItem = document.createElement("li");
 		listItem.className = "post card";
 		listItem.dataset.postId = post.id;
@@ -177,20 +449,20 @@ class FurzonaUI {
 		profileCard.style.cursor = "pointer";
 		const pfp = document.createElement("img");
 		pfp.classList.add("pfp");
-		pfp.src = furzona.getProfilePictureUrl(post.u);
+		pfp.src = this.furzona.getProfilePictureUrl(post.u);
 		pfp.alt = post.u.username;
 		pfp.dataset.transitionId = post.u.id;
 		profileCard.appendChild(pfp);
 
-		profileCard.onclick = (event) => {
-			event.stopPropagation();
-			window.registerVT({ avatar: [pfp, post.u.id], name: [username, post.u.id] });
-			window.openProfile(post.u);
-		};
-
 		const username = document.createElement("p");
 		username.textContent = post.u.username;
 		profileCard.appendChild(username);
+
+		profileCard.onclick = (event) => {
+			event.stopPropagation();
+			this.registerVT({ avatar: [pfp, post.u.id], name: [username, post.u.id] });
+			this.openProfile(post.u);
+		};
 		listItem.appendChild(profileCard);
 
 		const title = document.createElement("h2");
@@ -208,57 +480,98 @@ class FurzonaUI {
 		let image = null;
 		if (post.m && post.m.length > 0) {
 			image = document.createElement("img");
-			image.src = furzona.getMediaUrl(post.m[0]);
+			image.src = this.furzona.getMediaUrl(post.m[0]);
 			image.alt = post.t || post.u.username || "Post image";
+			image.loading = "lazy";
 			listItem.appendChild(image);
 		}
 
-		const likeButton = this.createLikeButton(post, { liked: !!post.z });
-		listItem.appendChild(likeButton);
+		listItem.appendChild(this.createLikeButton(post, { liked: !!post.z }));
 
 		listItem.onclick = () => {
-			window.registerVT({
+			this.registerVT({
 				avatar: [pfp, post.u.id],
 				name: [username, post.u.id],
 				title: [title, post.id],
 				image: [image, post.id]
 			});
-			window.openPost(post, image?.src);
+			this.openPost(post, image?.src);
 		};
 
 		return listItem;
 	};
 
-	appendPostsToList = (posts, list) => {
+	/** @param {Element} list */
+	getListState = (list) => {
+		let state = this._listStates.get(list);
+		if (!state) {
+			state = { renderedIds: new Set(), posts: [] };
+			this._listStates.set(list, state);
+		}
+		return state;
+	};
+
+	/** @param {Element} list */
+	resetListState = (list) => {
+		this._listStates.delete(list);
+		return this.getListState(list);
+	};
+
+	/**
+	 * Append posts to a list, skipping ids that are already rendered.
+	 * @param {FurzonaPost[]} posts
+	 * @param {HTMLUListElement} list
+	 * @param {{ state?: { renderedIds: Set<string>, posts: FurzonaPost[] }, feedLimit?: number }} [options]
+	 * @returns {{ added: number, last: FurzonaPost | null }}
+	 */
+	appendPostsToList = (posts, list, options = {}) => {
+		const state = options.state || this.getListState(list);
+		const feedLimit = typeof options.feedLimit === "number" ? options.feedLimit : 60;
+		let added = 0;
+		/** @type {FurzonaPost | null} */
 		let last = null;
+
 		for (const post of posts) {
-			if (!post || !post.id || renderedIds.has(post.id)) continue;
-			renderedIds.add(post.id);
-			feedPosts.push(post);
-			list.appendChild(createPostElement(post));
+			if (!post || !post.id || state.renderedIds.has(post.id)) continue;
+			state.renderedIds.add(post.id);
+			state.posts.push(post);
+			list.appendChild(this.createPostElement(post));
+			added++;
 			last = post;
 		}
-		if (feedPosts.length > FEED_LIMIT) feedPosts.splice(0, feedPosts.length - FEED_LIMIT);
-		return last;
+
+		if (feedLimit > 0 && state.posts.length > feedLimit) {
+			state.posts.splice(0, state.posts.length - feedLimit);
+		}
+
+		return { added, last };
 	};
-	
+
 	/**
-	 * Shared View-Transitions manager.
-	 *
-	 * Pages hand the element(s) that were just clicked to `registerVT()` as
-	 * `{ role: [element, id] }` pairs (role: avatar | name | title | image). The
-	 * shared `pageswap` handler snapshots them under `{role}-{id}` names and
-	 * cleans them up once the outgoing transition is ready. The shared
-	 * `pagereveal` handler matches the equivalent feed card when arriving back
-	 * from a post or profile page.
+	 * Navigate helpers used by the list renderer. They prefer the injected
+	 * navigator but keep working through the legacy `window.open*` globals.
+	 * @param {Parameters<FurzonaNavigator["openProfile"]>[0]} user
 	 */
-	vtOut = null;
-	vtRoles = ["avatar", "name", "title", "image"];
-	
+	openProfile = (user) => {
+		if (this.navigator) this.navigator.openProfile(user);
+		else if (typeof window.openProfile === "function") window.openProfile(user);
+	};
+
 	/**
+	 * @param {Parameters<FurzonaNavigator["openPost"]>[0]} post
+	 * @param {string} [imageUrl]
+	 */
+	openPost = (post, imageUrl) => {
+		if (this.navigator) this.navigator.openPost(post, imageUrl);
+		else if (typeof window.openPost === "function") window.openPost(post, imageUrl);
+	};
+
+	/**
+	 * Register the element(s) that were just clicked for the next view
+	 * transition.
 	 * @param {{ avatar?: [Element | null, string], name?: [Element | null, string], title?: [Element | null, string], image?: [Element | null, string] } | null | undefined} parts
 	 */
-	registerVT = (parts) => { this.vtOut = parts || null; };
+	registerVT = (parts) => { vtOut = parts || null; };
 }
 
 
@@ -266,7 +579,7 @@ class FurzonaUI {
  * Apply `{role}-{id}` transition names for the given parts and clear them
  * once the page transition is ready.
  * @param {{ avatar?: [Element | null, string], name?: [Element | null, string], title?: [Element | null, string], image?: [Element | null, string] }} parts
- * @param {Event} event
+ * @param {Event & { viewTransition: ViewTransition }} event
  */
 function applyVTParts(parts, event) {
 	for (const role of vtRoles) {
@@ -344,7 +657,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	if (isLoginPage) return;
 
 	const addLoginLink = () => {
-		if (furzona.isLoggedIn) return;
+		if (window.furzona?.isLoggedIn) return;
 		if (!navSection) return;
 		const link = document.createElement("a");
 		link.className = "login-link";
@@ -354,8 +667,8 @@ document.addEventListener("DOMContentLoaded", () => {
 	};
 
 	const addProfileButton = () => {
-		const me = furzona.user;
-		if (!me || !furzona.isLoggedIn) return;
+		const me = window.furzona?.user;
+		if (!me || !window.furzona?.isLoggedIn) return;
 		if (!navSection) return;
 		const button = document.createElement("button");
 		button.type = "button";
@@ -363,11 +676,11 @@ document.addEventListener("DOMContentLoaded", () => {
 		button.title = me.username || "My profile";
 		const img = document.createElement("img");
 		img.alt = me.username || "My profile";
-		img.src = furzona.getProfilePictureUrl(me);
+		img.src = window.furzona.getProfilePictureUrl(me);
 		button.appendChild(img);
 		button.addEventListener("click", () => {
-			window.registerVT({ avatar: [img, me.id] });
-			window.openProfile(me);
+			ui.registerVT({ avatar: [img, me.id] });
+			furzonaNavigator.openProfile(me);
 		});
 		navSection.appendChild(button);
 	};
@@ -394,7 +707,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		button.id = "nav-home-button";
 		button.title = "Home";
 		const img = document.createElement("img");
-		img.src = "Assets/home.svg";
+		img.src = "assets/home.svg";
 		img.alt = "Home";
 		button.appendChild(img);
 		button.onclick = goHome;
@@ -404,7 +717,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 	const addNewPostButton = () => {
 		if (window.location.pathname.endsWith("create-post.html")) return;
-		if (!furzona.isLoggedIn) return;
+		if (!window.furzona?.isLoggedIn) return;
 		if (!navSection || document.getElementById("nav-new-post")) return;
 		const button = document.createElement("button");
 		button.type = "button";
@@ -463,5 +776,16 @@ document.addEventListener("contextmenu", ev => {
 		ev.preventDefault();
 })
 
-const furzonaNavigator = new FurzonaNavigator;
-const ui = new FurzonaUI(furzona);
+const furzonaNavigator = new FurzonaNavigator(window.furzona);
+const ui = new FurzonaUI(window.furzona, furzonaNavigator);
+
+// Keep the old page-level API working while pages migrate to the classes.
+window.furzonaNavigator = furzonaNavigator;
+window.ui = ui;
+window.openProfile = furzonaNavigator.openProfile;
+window.openPost = furzonaNavigator.openPost;
+window.registerVT = ui.registerVT;
+window.createLikeButton = ui.createLikeButton;
+window.FurzonaNavigator = FurzonaNavigator;
+window.FurzonaUI = FurzonaUI;
+window.FurzonaPostListView = FurzonaPostListView;

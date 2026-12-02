@@ -12,8 +12,9 @@
 	<meta property="og:description" content="Furzona Lite — a lightweight frontend for browsing Furzona posts and profiles.">
 	<meta property="og:type" content="website">
 	<meta property="og:url" content="https://iemand005.github.io/FurzonaWeb/">
-	<meta property="og:image" content="https://iemand005.github.io/FurzonaWeb/Logo.png">
+	<meta property="og:image" content="https://iemand005.github.io/FurzonaWeb/assets/Logo.png">
 	<meta name="twitter:card" content="summary_large_image">
+	<meta name="google-site-verification" content="CnE4622NqYOZ8z3uVAD5SjyaIhog9wl_aMoTEDQ44UU" />
 
 	<title>Furzona Lite - Home</title>
 	<link rel="stylesheet" href="style.css">
@@ -25,11 +26,10 @@
 	<script nomodule src="hta-localstorage.js"></script>
 
 
-	<script src="Furzona.js" defer></script>
-	<script src="vt-types.js"></script>
-	<script src="nav.js" defer></script>
-	<script src="like.js" defer></script>
-	<script src="index.js" defer></script>
+	<script src="scripts/furzona-core.js?v=faf4f5bee7" defer></script>
+
+
+	<script src="scripts/index.js?v=fe14812179" defer></script>
 
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,13 +38,13 @@
 <body>
 	<header>
 		<section>
-			<img src="Logo.png" alt="Furzona logo" srcset="" id="nav-home">
+			<img src="assets/Logo.png" alt="Furzona logo" srcset="" id="nav-home">
 			<h1>Home</h1>
 		</section>
 		<nav>
-			<button type="button" id="nav-back"><img src="Assets/arrow-left.svg" alt="Back"></button>
-			<button type="button" id="nav-forward"><img src="Assets/arrow-right.svg" alt="Next"></button>
-			<button type="button" id="nav-search"><img src="Assets/search.svg" alt="Search"></button>
+			<button type="button" id="nav-back"><img src="assets/arrow-left.svg" alt="Back"></button>
+			<button type="button" id="nav-forward"><img src="assets/arrow-right.svg" alt="Next"></button>
+			<button type="button" id="nav-search"><img src="assets/search.svg" alt="Search"></button>
 		</nav>
 	</header>
 	<main>

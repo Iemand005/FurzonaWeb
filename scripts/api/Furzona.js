@@ -331,7 +331,7 @@ class Furzona extends RequestService {
 	getMediaUrl(path) { return this._contentUrl + path; }
 	/** @param {FurzonaUserBase} user */
 	getProfilePictureUrl(user) {
-		return user.i ? furzona.getMediaUrl(user.i) : "Assets/profile_default.png";
+		return user.i ? this.getMediaUrl(user.i) : "assets/profile_default.png";
 	}
 	/** @param {string} badge */
 	parseBadge(badge) {
@@ -341,3 +341,8 @@ class Furzona extends RequestService {
 }
 
 const furzona = new Furzona;
+
+// Classic scripts share the global scope, but exposing the instance also makes
+// the API usable when the core bundle is concatenated/wrapped by the build.
+window.furzona = furzona;
+window.Furzona = Furzona;

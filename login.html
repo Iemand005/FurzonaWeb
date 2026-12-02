@@ -12,7 +12,7 @@
 	<meta property="og:description" content="Log in to Furzona Lite.">
 	<meta property="og:type" content="website">
 	<meta property="og:url" content="https://iemand005.github.io/FurzonaWeb/login.html">
-	<meta property="og:image" content="https://iemand005.github.io/FurzonaWeb/Logo.png">
+	<meta property="og:image" content="https://iemand005.github.io/FurzonaWeb/assets/Logo.png">
 	<meta name="twitter:card" content="summary_large_image">
 
 	<title>Furzona Lite login</title>
@@ -24,9 +24,9 @@
 	<script nomodule src="url-polyfill.js"></script>
 	<script nomodule src="hta-localstorage.js"></script>
 
-	<script src="Furzona.js"></script>
-	<script src="vt-types.js"></script>
-	<script src="nav.js" defer></script>
+	<script src="scripts/api/Furzona.js" defer></script>
+	<script src="vt-types.js" defer></script>
+	<script src="scripts/ui/FurzonaUI.js" defer></script>
 	<script src="login.js" defer></script>
 
 	<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,11 +36,11 @@
 <body>
 	<header>
 		<section>
-			<img src="Logo.png" alt="Furzona logo" srcset="" id="nav-home">
+			<img src="assets/Logo.png" alt="Furzona logo" srcset="" id="nav-home">
 			<h1>Login</h1>
 		</section>
 		<section>
-			<button type="button" id="nav-search"><img src="Assets/search.svg" alt="Search"></button>
+			<button type="button" id="nav-search"><img src="assets/search.svg" alt="Search"></button>
 		</section>
 	</header>
 	<main>

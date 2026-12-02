@@ -6,19 +6,20 @@
 		"allowJs": true,
 		"strict": true,
 		"typeRoots": [
-			"./Types",
+			"./types",
 			"./node_modules/@types"
 		]
 	},
 	"ignoreDeprecations": "6.0",
 	"include": [
-		"./Scripts/WebGraphics",
 		"*.d.ts",
 		"**/*.js",
 		"**/*.d.ts"
 	],
 	"exclude": [
 		"node_modules",
-		"dist"
+		"dist",
+		".build",
+		"ScrollTabs"
 	]
 }

@@ -12,7 +12,7 @@
 	<meta property="og:description" content="Browse Furzona Lite posts.">
 	<meta property="og:type" content="website">
 	<meta property="og:url" content="https://iemand005.github.io/FurzonaWeb/posts.html">
-	<meta property="og:image" content="https://iemand005.github.io/FurzonaWeb/Logo.png">
+	<meta property="og:image" content="https://iemand005.github.io/FurzonaWeb/assets/Logo.png">
 	<meta name="twitter:card" content="summary_large_image">
 
 	<title>Posts</title>
@@ -23,10 +23,9 @@
 	<script nomodule src="fetch-polyfill.js"></script>
 	<script nomodule src="url-polyfill.js"></script>
 
-	<script src="Furzona.js" defer></script>
+	<script src="scripts/api/Furzona.js" defer></script>
 	<script src="preload.js"></script>
-	<script src="nav.js" defer></script>
-	<script src="like.js" defer></script>
+	<script src="scripts/ui/FurzonaUI.js" defer></script>
 	<script src="posts.js" defer></script>
 
 	<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,13 +35,13 @@
 <body>
 	<header>
 		<section>
-			<img src="Logo.png" alt="Furzona logo" srcset="" id="nav-home">
+			<img src="assets/Logo.png" alt="Furzona logo" srcset="" id="nav-home">
 			<h1 id="page-title">Posts</h1>
 		</section>
 		<section>
-			<button type="button" id="nav-back"><img src="Assets/arrow-left.svg" alt="Back"></button>
-			<button type="button" id="nav-forward"><img src="Assets/arrow-right.svg" alt="Next"></button>
-			<button type="button" id="nav-search"><img src="Assets/search.svg" alt="Search"></button>
+			<button type="button" id="nav-back"><img src="assets/arrow-left.svg" alt="Back"></button>
+			<button type="button" id="nav-forward"><img src="assets/arrow-right.svg" alt="Next"></button>
+			<button type="button" id="nav-search"><img src="assets/search.svg" alt="Search"></button>
 		</section>
 	</header>
 	<main>
