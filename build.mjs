@@ -102,7 +102,10 @@ async function minifyScript(sourceFile, outFile) {
 		input: path.join(ROOT, sourceFile),
 		output: {
 			file: outFile,
-			format: "esm",
+			// Every output must be wrapped in its own IIFE. Classic scripts share
+			// one global scope, so minified top-level names like `e` would
+			// otherwise collide with the core bundle or another page script.
+			format: "iife",
 			minify: true
 		}
 	});

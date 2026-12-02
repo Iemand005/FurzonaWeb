@@ -12,14 +12,15 @@
 	const roles = {
 		avatar: { param: "avatar", key: "userId", set: (el, v) => { el.src = v; } },
 		name: { param: "username", key: "userId", set: (el, v) => { appendTextPreservingBadges(el, v); } },
-		banner: { param: "banner", key: "userId", set: (el, v) => { el.src = v; } },
+		banner: { param: "banner", key: "userId", set: (el, v) => { if (v !== "0") el.src = v; } },
 		title: { param: "title", key: "postId", set: (el, v) => { el.textContent = v; } },
 		image: { param: "img", key: "postId", set: (el, v) => { el.src = v; el.hidden = false; } }
 	};
 
 	for (const role of ["avatar", "banner", "image"]) {
 		const url = params.get(roles[role].param);
-		if (!url) continue;
+		// `0` is the "no banner" sentinel used by the profile links.
+		if (!url || url === "0") continue;
 		const link = document.createElement("link");
 		link.rel = "preload";
 		link.as = "image";

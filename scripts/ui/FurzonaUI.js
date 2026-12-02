@@ -227,6 +227,7 @@ class FurzonaPostListView {
 
 		this._persist();
 		if (this.onUpdate) this.onUpdate(this, this._state.posts);
+		this._loadUntilScrollable();
 		return posts;
 	}
 
@@ -311,9 +312,9 @@ class FurzonaPostListView {
 		while (el && el !== document.body) {
 			if (el instanceof HTMLElement) {
 				const style = window.getComputedStyle(el);
-				const scrolls = /(auto|scroll|overlay)/.test(style.overflowY)
-					&& el.scrollHeight > el.clientHeight + 1;
-				if (scrolls) return el;
+				// Don't require the element to overflow *yet*: a feed that starts
+				// empty becomes scrollable as soon as the first page renders.
+				if (/(auto|scroll|overlay)/.test(style.overflowY)) return el;
 			}
 			el = el.parentElement;
 		}
@@ -352,6 +353,18 @@ class FurzonaPostListView {
 		if (!this._emptyEl) return;
 		this._emptyEl.remove();
 		this._emptyEl = null;
+	}
+
+	/**
+	 * A short first page (or a very tall window) may not create a scrollbar at
+	 * all. Keep asking for older pages until the list scrolls or runs out.
+	 */
+	_loadUntilScrollable() {
+		if (!this.hasMore || this.isLoading) return;
+		requestAnimationFrame(() => {
+			if (!this.hasMore || this.isLoading) return;
+			if (this._isAtBottom()) this.load(this.lastDate || undefined);
+		});
 	}
 }
 
