@@ -303,6 +303,7 @@ input { flex: 1; }
 .settings-card .meta { margin-top: 12px; }
 .post-card { max-width: 900px; }
 .profile-card { overflow: hidden; }
+#profile-card { overflow: clip; overscroll-behavior-y: auto; }
 
 /* ============================================================
    Feed post cards
