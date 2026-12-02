@@ -120,7 +120,7 @@ class FurzonaUI {
 		return button;
 	};
 
-	createPostElement (/** @type {FurzonaPost} */post) {
+	createPostElement(/** @type {FurzonaPost} */post) {
 		const listItem = document.createElement("li");
 		listItem.className = "post card";
 		listItem.dataset.postId = post.id;
@@ -168,7 +168,7 @@ class FurzonaUI {
 			listItem.appendChild(image);
 		}
 
-		const likeButton = createLikeButton(post, { liked: !!post.z });
+		const likeButton = this.createLikeButton(post, { liked: !!post.z });
 		listItem.appendChild(likeButton);
 
 		listItem.onclick = () => {
@@ -183,25 +183,26 @@ class FurzonaUI {
 
 		return listItem;
 	};
+	
+	/**
+	 * Shared View-Transitions manager.
+	 *
+	 * Pages hand the element(s) that were just clicked to `registerVT()` as
+	 * `{ role: [element, id] }` pairs (role: avatar | name | title | image). The
+	 * shared `pageswap` handler snapshots them under `{role}-{id}` names and
+	 * cleans them up once the outgoing transition is ready. The shared
+	 * `pagereveal` handler matches the equivalent feed card when arriving back
+	 * from a post or profile page.
+	 */
+	vtOut = null;
+	vtRoles = ["avatar", "name", "title", "image"];
+	
+	/**
+	 * @param {{ avatar?: [Element | null, string], name?: [Element | null, string], title?: [Element | null, string], image?: [Element | null, string] } | null | undefined} parts
+	 */
+	registerVT = (parts) => { vtOut = parts || null; };
 }
 
-/**
- * Shared View-Transitions manager.
- *
- * Pages hand the element(s) that were just clicked to `registerVT()` as
- * `{ role: [element, id] }` pairs (role: avatar | name | title | image). The
- * shared `pageswap` handler snapshots them under `{role}-{id}` names and
- * cleans them up once the outgoing transition is ready. The shared
- * `pagereveal` handler matches the equivalent feed card when arriving back
- * from a post or profile page.
- */
-let vtOut = null;
-const vtRoles = ["avatar", "name", "title", "image"];
-
-/**
- * @param {{ avatar?: [Element | null, string], name?: [Element | null, string], title?: [Element | null, string], image?: [Element | null, string] } | null | undefined} parts
- */
-window.registerVT = (parts) => { vtOut = parts || null; };
 
 /**
  * Apply `{role}-{id}` transition names for the given parts and clear them
