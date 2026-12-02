@@ -51,6 +51,14 @@ class FurzonaNavigator {
 }
 
 class FurzonaUI {
+
+	/**
+	 * @param {Furzona} furzona
+	 */
+	constructor(furzona) {
+		this.furzona = furzona;
+	}
+
 	HEART_UNLIKED = "Assets/heart.svg";
 	HEART_LIKED = "Assets/heart-liked.svg";
 
