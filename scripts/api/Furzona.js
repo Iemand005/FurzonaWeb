@@ -162,7 +162,7 @@ class Furzona extends RequestService {
 	async loadSettings() { const settings = await this.getSettings(); this._contentUrl = settings.contentUrl; return settings; }
 	async getSettings() { return this.get("settings"); }
 	async login(/** @type {string} */email, /** @type {string} */password) { const response = await this.post("login", { email, password }); this.token = response.s; this.user = response; return response; }
-	async getPosts(/** @type {number} */date = 0, /** @type {string} */category) { if (!category) return this.post("posts", date ? { date } : {}); return this.post("posts", { date: date || undefined, category }); }
+	async getPosts(/** @type {number} */date = 0, /** @type {string?} */category) { if (!category) return this.post("posts", date ? { date } : {}); return this.post("posts", { date: date || undefined, category }); }
 	async getUserPosts(/** @type {string} */userId, /** @type {number} */date = 0, /** @type {string} */category) { return this.post(["posts", userId], { date: date || undefined, category }); }
 	async createPost(/** @type {PostType} */type, /** @type {Omit<CreatePostRequest, "type">} */fields = {}) { return this.post("post", { type, ...fields }); }
 	async createUser(/** @type {string} */email, /** @type {string} */password) { return this.post("user", { email, password, gte16: true }); }
