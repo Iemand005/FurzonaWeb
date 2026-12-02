@@ -149,7 +149,7 @@ function renderProfile(profile) {
 
 	const createPostList = (category, emptyText) => {
 		const list = document.createElement("ul");
-		list.className = "profile-post-list";
+		list.className = "post-list";
 		const feed = new FurzonaPostListView({
 			list,
 			loadPosts: date => furzona.getUserPosts(user.id, date, category),
