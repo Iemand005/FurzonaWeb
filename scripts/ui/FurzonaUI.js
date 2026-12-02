@@ -335,3 +335,4 @@ document.addEventListener("contextmenu", ev => {
 })
 
 const furzonaNavigator = new FurzonaNavigator;
+const ui = new FurzonaUI(furzona);
