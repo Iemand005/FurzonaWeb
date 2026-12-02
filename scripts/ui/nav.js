@@ -264,3 +264,5 @@ document.addEventListener("contextmenu", ev => {
 	if ((ev.target instanceof HTMLElement) && (ev.target.tagName === "A" || ev.target.tagName === "BUTTON"))
 		ev.preventDefault();
 })
+
+const furzonaNavigator = new FurzonaNavigator;
