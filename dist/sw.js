@@ -1,4 +1,4 @@
-const CACHE_NAME = 'app-cache-62bb5773d2';
+const CACHE_NAME = 'app-cache-b8d12625e4';
 const MEDIA_CACHE_NAME = 'media-cache-v1';
 const ASSETS = [
 	'./',
@@ -20,7 +20,7 @@ const ASSETS = [
 	'./scripts/search.js?v=30df7945f2',
 	'./scripts/login.js?v=8c207b1fc5',
 	'./scripts/create-post.js?v=077701f476',
-	'./scripts/preload.js?v=1017018be0',
+	'./scripts/preload.js?v=400e153731',
 	'./ScrollTabs/ScrollTabs.js',
 	'./ScrollTabs/scroll-tabs.css',
 	'./assets/arrow-left.svg',
