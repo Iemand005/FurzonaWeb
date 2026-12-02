@@ -21,7 +21,7 @@ if (postList instanceof HTMLUListElement) {
 			const raw = sessionStorage.getItem(FEED_KEY);
 			if (!raw) return;
 			const posts = JSON.parse(raw);
-			if (Array.isArray(posts) && posts.length) appendPosts(posts);
+			if (Array.isArray(posts) && posts.length) ui.appendPostsToList(posts, postList);
 		} catch (error) {
 			console.warn("Could not restore feed:", error);
 		}
@@ -38,7 +38,7 @@ if (postList instanceof HTMLUListElement) {
 				return;
 			}
 
-			const lastPost = appendPosts(posts);
+			const lastPost = ui.appendPostsToList(posts, postList);
 			persistFeed();
 
 			const lastDate = lastPost?.createdAt || lastPost?.updatedAt || null;
