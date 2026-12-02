@@ -271,6 +271,8 @@ class FurzonaPostListView {
 					this.ui.updatePostElement(existingItem, post);
 					const stateIndex = this._state.posts.findIndex(item => item.id === post.id);
 					if (stateIndex >= 0) this._state.posts[stateIndex] = post;
+					else this._state.posts.unshift(post);
+					this._state.renderedIds.add(post.id);
 					mergedCount++;
 					continue;
 				}
