@@ -11,40 +11,44 @@ function endsWith(str, suffix) {
   return str.slice(-suffix.length) === suffix;
 }
 
-/**
- * Navigate to the profile page, deriving the URL params from a user object.
- * Accepts either a user with raw `i`/`b` media ids, or pre-resolved
- * `avatar`/`banner` values when those ids aren't available.
- * @param {{ id?: string, i?: string, b?: string, username?: string, avatar?: string, banner?: string|number } | null | undefined} user
- */
-window.openProfile = (user) => {
-	if (!user || !user.id) return;
-	const params = new URLSearchParams({ id: user.id });
-	if (user.i) params.set("avatar", furzona.getProfilePictureUrl(user));
-	else if (user.avatar) params.set("avatar", user.avatar);
-	params.set("banner", user.b ? furzona.getMediaUrl(user.b) : user.banner || 0);
-	if (user.username) params.set("username", user.username);
-	window.location.href = "profile.html?" + params.toString();
-};
+class FurzonaNavigator {
 
-/**
- * Navigate to the post page, deriving the URL params from a post object.
- * An optional pre-resolved `imageUrl` overrides the media derived from `post.m`.
- * @param {{ id?: string, u?: { id?: string, i?: string, username?: string }, t?: string, m?: string[] } | null | undefined} post
- * @param {string} [imageUrl]
- */
-window.openPost = (post, imageUrl) => {
-	if (!post || !post.id) return;
-	const u = post.u || {};
-	const params = new URLSearchParams({ id: post.id });
-	if (u.id) params.set("author", u.id);
-	if (u.i) params.set("avatar", furzona.getProfilePictureUrl(u));
-	if (u.username) params.set("username", u.username);
-	if (post.t) params.set("title", post.t);
-	if (imageUrl) params.set("img", imageUrl);
-	else if (post.m && post.m.length) params.set("img", furzona.getMediaUrl(post.m[0]));
-	window.location.href = "post.html?" + params.toString();
-};
+	/**
+	 * Navigate to the profile page, deriving the URL params from a user object.
+	 * Accepts either a user with raw `i`/`b` media ids, or pre-resolved
+	 * `avatar`/`banner` values when those ids aren't available.
+	 * @param {{ id?: string, i?: string, b?: string, username?: string, avatar?: string, banner?: string|number } | null | undefined} user
+	 */
+	openProfile = (user) => {
+		if (!user || !user.id) return;
+		const params = new URLSearchParams({ id: user.id });
+		if (user.i) params.set("avatar", furzona.getProfilePictureUrl(user));
+		else if (user.avatar) params.set("avatar", user.avatar);
+		params.set("banner", user.b ? furzona.getMediaUrl(user.b) : user.banner || 0);
+		if (user.username) params.set("username", user.username);
+		window.location.href = "profile.html?" + params.toString();
+	};
+
+	/**
+	 * Navigate to the post page, deriving the URL params from a post object.
+	 * An optional pre-resolved `imageUrl` overrides the media derived from `post.m`.
+	 * @param {{ id?: string, u?: { id?: string, i?: string, username?: string }, t?: string, m?: string[] } | null | undefined} post
+	 * @param {string} [imageUrl]
+	 */
+	openPost = (post, imageUrl) => {
+		if (!post || !post.id) return;
+		const u = post.u || {};
+		const params = new URLSearchParams({ id: post.id });
+		if (u.id) params.set("author", u.id);
+		if (u.i) params.set("avatar", furzona.getProfilePictureUrl(u));
+		if (u.username) params.set("username", u.username);
+		if (post.t) params.set("title", post.t);
+		if (imageUrl) params.set("img", imageUrl);
+		else if (post.m && post.m.length) params.set("img", furzona.getMediaUrl(post.m[0]));
+		window.location.href = "post.html?" + params.toString();
+	};
+
+}
 
 /**
  * Shared View-Transitions manager.
