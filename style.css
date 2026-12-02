@@ -411,6 +411,9 @@ input { flex: 1; }
 .tab-control > form input { width: 100%; }
 .tab-control > .tab-contents { display: flex; width: 100%; overflow-x: scroll; }
 .tab-contents > li { width: 100%; flex: 0 0 auto; flex-shrink: 0; }
+.tab-scroller {
+	margin: 12px;
+}
 .tab-button {
 	border-bottom-left-radius: 0;
 	border-bottom-right-radius: 0;
