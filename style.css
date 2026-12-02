@@ -418,6 +418,7 @@ input { flex: 1; }
 	/* padding: 12px;
 	 */
 	 background-color: #1d212a;
+	 border-radius: 12px;
 }
 .tab-page {
 	padding: 12px;
