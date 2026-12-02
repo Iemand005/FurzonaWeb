@@ -116,6 +116,7 @@ class FurzonaPostListView {
 		/** Cursor passed to the API: timestamp (ms) of the oldest rendered post. */
 		this.lastDate = 0;
 		this.isLoading = false;
+		this.isRefreshing = false;
 		this.hasMore = true;
 
 		/** @type {HTMLElement | Window | null} */
@@ -129,6 +130,7 @@ class FurzonaPostListView {
 
 		this._state = this.ui.getListState(this.list);
 		this._handleScroll = this._handleScroll.bind(this);
+		this._handlePageShow = this._handlePageShow.bind(this);
 	}
 
 	/** @returns {FurzonaPost[]} */
@@ -140,10 +142,14 @@ class FurzonaPostListView {
 	/** Attach the scroll listener and load the first page. */
 	start() {
 		this.attach();
+		/** @type {FurzonaPost[]} */
+		let restoredPosts = [];
 		if (this.persistKey && this.restoreOnBack && this._cameFromContentPage()) {
-			this.restoreFromStorage();
+			restoredPosts = this.restoreFromStorage();
 		}
-		return this.load(this.lastDate || undefined);
+		const initialLoad = this.load(this.lastDate || undefined);
+		if (restoredPosts.length > 0) this.refreshLatest();
+		return initialLoad;
 	}
 
 	/** Attach the scroll/resize listeners to whatever element actually scrolls. */
@@ -152,6 +158,7 @@ class FurzonaPostListView {
 		this._scrollTarget = this._resolveScrollTarget();
 		this._scrollTarget.addEventListener("scroll", this._handleScroll, { passive: true });
 		window.addEventListener("resize", this._handleScroll, { passive: true });
+		window.addEventListener("pageshow", this._handlePageShow);
 		this._attached = true;
 	}
 
@@ -159,6 +166,7 @@ class FurzonaPostListView {
 		if (!this._attached || !this._scrollTarget) return;
 		this._scrollTarget.removeEventListener("scroll", this._handleScroll);
 		window.removeEventListener("resize", this._handleScroll);
+		window.removeEventListener("pageshow", this._handlePageShow);
 		this._attached = false;
 	}
 
@@ -233,6 +241,66 @@ class FurzonaPostListView {
 
 	/** Alias used by callers that want to trigger a page manually. */
 	loadMore() { return this.load(this.lastDate || undefined); }
+
+	/**
+	 * Fetch the newest page and merge it into the restored list without clearing it.
+	 * @returns {Promise<FurzonaPost[]>}
+	 */
+	async refreshLatest() {
+		if (this.isRefreshing) return [];
+		this.isRefreshing = true;
+
+		try {
+			const posts = await this.loadPosts();
+			if (!Array.isArray(posts)) throw new TypeError("Latest posts response must be an array.");
+			if (posts.length === 0) return [];
+
+			/** @type {HTMLLIElement[]} */
+			const newItems = [];
+			/** @type {FurzonaPost[]} */
+			const newPosts = [];
+			const seenIds = new Set();
+			let mergedCount = 0;
+
+			for (const post of posts) {
+				if (!post || !post.id || seenIds.has(post.id)) continue;
+				seenIds.add(post.id);
+
+				const existingItem = Array.from(this.list.children).find(item => item.dataset.postId === post.id);
+				if (existingItem instanceof HTMLLIElement) {
+					this.ui.updatePostElement(existingItem, post);
+					const stateIndex = this._state.posts.findIndex(item => item.id === post.id);
+					if (stateIndex >= 0) this._state.posts[stateIndex] = post;
+					mergedCount++;
+					continue;
+				}
+
+				newItems.push(this.ui.createPostElement(post));
+				newPosts.push(post);
+				this._state.renderedIds.add(post.id);
+				this._rememberDate(post);
+				mergedCount++;
+			}
+
+			if (mergedCount === 0) return posts;
+
+			for (const item of newItems.reverse()) this.list.prepend(item);
+			if (newPosts.length > 0) this._state.posts.unshift(...newPosts);
+			if (this.feedLimit > 0 && this._state.posts.length > this.feedLimit) {
+				this._state.posts.splice(this.feedLimit);
+			}
+
+			this._hideEmpty();
+			this._persist();
+			if (this.onUpdate) this.onUpdate(this, this._state.posts);
+			return posts;
+		} catch (error) {
+			console.error("Failed to refresh latest posts:", error);
+			return [];
+		} finally {
+			this.isRefreshing = false;
+		}
+	}
 
 	/**
 	 * Add posts that were already fetched/cached without calling the API.
@@ -329,6 +397,10 @@ class FurzonaPostListView {
 			if (!this._isAtBottom()) return;
 			this.load(this.lastDate || undefined);
 		});
+	}
+
+	_handlePageShow(event) {
+		if (event.persisted && this.persistKey) this.refreshLatest();
 	}
 
 	_isAtBottom() {
@@ -463,55 +535,116 @@ class FurzonaUI {
 		profileCard.appendChild(pfp);
 
 		const username = document.createElement("p");
-		username.textContent = user.username;
 		profileCard.appendChild(username);
+
+		this.updateProfileCard(profileCard, user);
+
+		return profileCard;
+	};
+
+	/**
+	 * Update a rendered profile card without replacing its DOM nodes.
+	 * @param {HTMLElement} profileCard
+	 * @param {FurzonaUserBase} user
+	 */
+	updateProfileCard = (profileCard, user) => {
+		const pfp = profileCard.querySelector(".pfp");
+		const username = profileCard.querySelector("p");
+		if (!(pfp instanceof HTMLImageElement) || !(username instanceof HTMLElement)) {
+			throw new TypeError("Profile card is missing its avatar or username.");
+		}
+
+		const avatarUrl = this.furzona.getProfilePictureUrl(user);
+		if (pfp.getAttribute("src") !== avatarUrl) pfp.src = avatarUrl;
+		pfp.alt = user.username;
+		pfp.dataset.transitionId = user.id;
+		username.textContent = user.username;
 
 		profileCard.onclick = (event) => {
 			event.stopPropagation();
 			this.registerVT({ avatar: [pfp, user.id], name: [username, user.id] });
 			this.openProfile(user);
 		};
-
-		return profileCard;
 	};
 
 	/** @param {FurzonaPost} post */
 	createPostElement = (post) => {
 		const listItem = document.createElement("li");
 		listItem.className = "post card";
+		this.updatePostElement(listItem, post);
+		return listItem;
+	};
+
+	/**
+	 * Update one post card in place, retaining its root and unchanged controls.
+	 * @param {HTMLLIElement} listItem
+	 * @param {FurzonaPost} post
+	 */
+	updatePostElement = (listItem, post) => {
 		listItem.dataset.postId = post.id;
-		const timestamp = Date.parse(post.createdAt || post.updatedAt || "0");
-		listItem.dataset.date = String(timestamp);
+		listItem.dataset.date = String(Date.parse(post.createdAt || post.updatedAt || "0"));
 
-		const profileCard = this.createProfileCard(post.u);
-		const pfp = profileCard.querySelector(".pfp");
-		const username = profileCard.querySelector("p");
-		listItem.appendChild(profileCard);
+		const findChild = selector => Array.from(listItem.children).find(child => child.matches(selector)) || null;
 
-		const title = document.createElement("h2");
+		let profileCard = findChild(".profile");
+		if (!profileCard) {
+			profileCard = this.createProfileCard(post.u);
+			listItem.appendChild(profileCard);
+		} else {
+			this.updateProfileCard(profileCard, post.u);
+		}
+
+		let title = findChild("h2");
+		if (!title) {
+			title = document.createElement("h2");
+			listItem.appendChild(title);
+		}
 		title.textContent = post.t || "";
-		listItem.appendChild(title);
 
 		const description = [post.c, post.d].filter(Boolean).join("\n\n");
+		let descriptionEl = findChild(".post-desc");
 		if (description) {
-			const descEl = document.createElement("p");
-			descEl.className = "post-desc";
-			descEl.textContent = description;
-			listItem.appendChild(descEl);
+			if (!descriptionEl) {
+				descriptionEl = document.createElement("p");
+				descriptionEl.className = "post-desc";
+				listItem.insertBefore(descriptionEl, findChild("img") || findChild(".like-btn"));
+			}
+			descriptionEl.textContent = description;
+		} else if (descriptionEl) {
+			descriptionEl.remove();
 		}
 
-		let image = null;
-		if (post.m && post.m.length > 0) {
-			image = document.createElement("img");
-			image.src = this.furzona.getMediaUrl(post.m[0]);
+		let image = findChild("img");
+		const media = post.m && post.m.length > 0 ? post.m[0] : null;
+		if (media) {
+			if (!image) {
+				image = document.createElement("img");
+				image.loading = "lazy";
+				listItem.insertBefore(image, findChild(".like-btn"));
+			}
+			const mediaUrl = this.furzona.getMediaUrl(media);
+			if (image.getAttribute("src") !== mediaUrl) image.src = mediaUrl;
 			image.alt = post.t || post.u.username || "Post image";
-			image.loading = "lazy";
-			listItem.appendChild(image);
+		} else if (image) {
+			image.remove();
+			image = null;
 		}
 
-		listItem.appendChild(this.createLikeButton(post, { liked: !!post.z }));
+		const likeButton = findChild(".like-btn");
+		const liked = !!post.z;
+		const likeCount = String(post.l ?? 0);
+		if (!likeButton) {
+			listItem.appendChild(this.createLikeButton(post, { liked }));
+		} else {
+			const currentCount = likeButton.querySelector(".like-count")?.textContent;
+			if (likeButton.classList.contains("liked") !== liked || currentCount !== likeCount) {
+				likeButton.replaceWith(this.createLikeButton(post, { liked }));
+			}
+		}
 
 		listItem.onclick = () => {
+			const pfp = profileCard.querySelector(".pfp");
+			const username = profileCard.querySelector("p");
 			this.registerVT({
 				avatar: [pfp, post.u.id],
 				name: [username, post.u.id],
@@ -520,8 +653,6 @@ class FurzonaUI {
 			});
 			this.openPost(post, image?.src);
 		};
-
-		return listItem;
 	};
 
 	/** @param {Element} list */
