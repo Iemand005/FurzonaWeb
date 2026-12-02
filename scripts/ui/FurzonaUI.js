@@ -52,9 +52,7 @@ class FurzonaNavigator {
 
 class FurzonaUI {
 
-	/**
-	 * @param {Furzona} furzona
-	 */
+	/** @param {Furzona} furzona */
 	constructor(furzona) {
 		this.furzona = furzona;
 	}
