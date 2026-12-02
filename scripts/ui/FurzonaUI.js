@@ -50,7 +50,7 @@ class FurzonaNavigator {
 
 }
 
-class FurzonaPostList {
+class FurzonaPostListView {
 
 	/** @param {(date: number) => Promise<FurzonaPost[]>} postLoader */
 	constructor(postLoader) {
