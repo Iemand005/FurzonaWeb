@@ -200,7 +200,7 @@ class FurzonaUI {
 	/**
 	 * @param {{ avatar?: [Element | null, string], name?: [Element | null, string], title?: [Element | null, string], image?: [Element | null, string] } | null | undefined} parts
 	 */
-	registerVT = (parts) => { vtOut = parts || null; };
+	registerVT = (parts) => { this.vtOut = parts || null; };
 }
 
 
