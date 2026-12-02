@@ -6,7 +6,7 @@ function goHome() {
 function addSpeculativePreloads() {
 	const baseUrl = new URL("./", document.baseURI);
 	const currentUrl = new URL(window.location.href);
-	const urls = ["./", "./posts.html", "./search.html", "./login.html", "./create-post.html"]
+	const urls = ["./", "./posts.html", "./search.html", "./login.html", "./create-post.html", "./settings.html"]
 		.map(path => new URL(path, baseUrl))
 		.filter(url => url.pathname !== currentUrl.pathname &&
 			!(url.pathname === baseUrl.pathname && currentUrl.pathname === `${baseUrl.pathname}index.html`))
@@ -757,6 +757,28 @@ document.addEventListener("DOMContentLoaded", () => {
 		navSection.appendChild(button);
 	};
 
+	const addSettingsButton = () => {
+		if (!navSection || document.getElementById("nav-settings")) return;
+		const existingButton = navSection.querySelector('button img[src="assets/menu.svg"]')?.closest("button");
+		const button = existingButton || document.createElement("button");
+		button.type = "button";
+		button.id = "nav-settings";
+		button.title = "Settings";
+		button.setAttribute("aria-label", "Settings");
+
+		let icon = button.querySelector("img");
+		if (!icon) {
+			icon = document.createElement("img");
+			icon.src = "assets/menu.svg";
+			button.appendChild(icon);
+		}
+		icon.alt = "Settings";
+		button.addEventListener("click", () => {
+			window.location.href = "settings.html";
+		});
+		if (!existingButton) navSection.appendChild(button);
+	};
+
 	const addNewPostButton = () => {
 		if (window.location.pathname.endsWith("create-post.html")) return;
 		if (!window.furzona?.isLoggedIn) return;
@@ -803,6 +825,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	window.navigation?.addEventListener("navigate", syncForwardState);
 
 	addNavHomeButton();
+	addSettingsButton();
 	addNewPostButton();
 	addProfileButton();
 	addLoginLink();

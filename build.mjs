@@ -17,6 +17,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { brotliCompressSync, constants as zlibConstants, gzipSync } from "node:zlib";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(ROOT, "dist");
@@ -39,6 +40,7 @@ const PAGE_SCRIPTS = [
 	"search.js",
 	"login.js",
 	"create-post.js",
+	"settings.js",
 	"preload.js"
 ];
 
@@ -49,8 +51,11 @@ const HTML_FILES = [
 	"profile.html",
 	"search.html",
 	"login.html",
-	"create-post.html"
+	"create-post.html",
+	"settings.html"
 ];
+
+const COMPRESSIBLE_EXTENSIONS = new Set([".html", ".js", ".css", ".json", ".svg"]);
 
 const STATIC_FILES = [
 	"style.css",
@@ -76,7 +81,7 @@ const ensureDir = (dir) => fs.mkdirSync(dir, { recursive: true });
 function cleanDist(dir) {
 	if (!fs.existsSync(dir)) return;
 	for (const entry of fs.readdirSync(dir)) {
-		if (entry === ".git") continue;
+		if (entry === ".git" || entry === "debug.log") continue;
 		fs.rmSync(path.join(dir, entry), { recursive: true, force: true });
 	}
 }
@@ -115,6 +120,26 @@ function listFiles(dir, prefix = "") {
 		else files.push("./" + relative);
 	}
 	return files;
+}
+
+function precompressAssets(dir) {
+	let count = 0;
+	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+		const file = path.join(dir, entry.name);
+		if (entry.isDirectory()) {
+			count += precompressAssets(file);
+			continue;
+		}
+		if (!COMPRESSIBLE_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) continue;
+
+		const content = fs.readFileSync(file);
+		fs.writeFileSync(`${file}.br`, brotliCompressSync(content, {
+			params: { [zlibConstants.BROTLI_PARAM_QUALITY]: 9 }
+		}));
+		fs.writeFileSync(`${file}.gz`, gzipSync(content, { level: 9 }));
+		count++;
+	}
+	return count;
 }
 
 /** Minify a classic script to an output file. */
@@ -272,6 +297,7 @@ async function main() {
 	const assetFiles = listFiles(path.join(DIST, "assets"), "assets");
 	fs.writeFileSync(path.join(DIST, "sw.js"), buildServiceWorker(hashes, assetFiles));
 
+	const compressedAssetCount = precompressAssets(DIST);
 	removeDir(TMP);
 
 	const size = (file) => (fs.statSync(file).size / 1024).toFixed(1) + " kB";
@@ -287,6 +313,7 @@ async function main() {
 	console.log(`  scripts/furzona-core.js  ${coreSize} (shared, cache-friendly)`);
 	console.log(`  ${inlinedPageScripts} page scripts         inlined into HTML`);
 	console.log(`  ${sharedPageScripts.length} shared scripts       ${(pageSize / 1024).toFixed(1)} kB total`);
+	console.log(`  ${compressedAssetCount} text assets            precompressed as .br and .gz`);
 	console.log(`  core hash                ${hashes.core}`);
 }
 

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="view-transition" content="same-origin">
+
+	<title>Settings — Furzona Lite</title>
+	<meta name="description" content="Configure Furzona Lite settings.">
+	<link rel="stylesheet" href="style.css">
+	<link rel="manifest" href="manifest.json">
+
+	<script nomodule src="hta-localstorage.js"></script>
+	<script src="scripts/api/Furzona.js" defer></script>
+	<script src="vt-types.js" defer></script>
+	<script src="scripts/ui/FurzonaUI.js" defer></script>
+	<script src="settings.js" defer></script>
+
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+</head>
+<body>
+	<header>
+		<section>
+			<img src="assets/Logo.png" alt="Furzona logo" id="nav-home">
+			<h1>Settings</h1>
+		</section>
+		<nav>
+			<button type="button" id="nav-back"><img src="assets/arrow-left.svg" alt="Back"></button>
+			<button type="button" id="nav-search"><img src="assets/search.svg" alt="Search"></button>
+		</nav>
+	</header>
+	<main>
+		<section class="card settings-card">
+			<h2>Performance</h2>
+			<label class="setting-toggle" for="cache-cdn-images">
+				<input type="checkbox" id="cache-cdn-images">
+				<span>Cache CDN images with the service worker</span>
+			</label>
+			<p class="meta">When enabled, images from the Furzona CDN are saved in this browser for faster repeat visits and offline viewing.</p>
+			<p class="meta" id="settings-status" role="status" aria-live="polite">Loading setting…</p>
+		</section>
+	</main>
+</body>
+</html>

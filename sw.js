@@ -1,6 +1,9 @@
 const CACHE_NAME = 'app-cache-v4';
 const MEDIA_CACHE_NAME = 'media-cache-v1';
+const MEDIA_SETTINGS_CACHE_NAME = 'media-settings-v1';
 const MEDIA_ORIGIN = 'https://content.furzona.app';
+const MEDIA_CACHE_SETTING_KEY = '__service-worker-settings__/cache-cdn-images';
+let mediaCacheEnabled;
 const ASSETS = [
 	'./',
 	'./index.html',
@@ -71,10 +74,47 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
 	event.waitUntil((async () => {
 		const keys = await caches.keys();
-		await Promise.all(keys.filter(key => key !== CACHE_NAME && key !== MEDIA_CACHE_NAME).map(key => caches.delete(key)));
+		await Promise.all(keys.filter(key => key !== CACHE_NAME && key !== MEDIA_CACHE_NAME && key !== MEDIA_SETTINGS_CACHE_NAME).map(key => caches.delete(key)));
 		await self.clients.claim();
 	}));
 });
+
+const mediaCacheSettingRequest = () => new Request(new URL(MEDIA_CACHE_SETTING_KEY, self.registration.scope));
+
+self.addEventListener('message', event => {
+	const message = event.data;
+	if (message?.type !== 'SET_CDN_IMAGE_CACHE' || typeof message.enabled !== 'boolean') return;
+
+	event.waitUntil((async () => {
+		try {
+			const settingsCache = await caches.open(MEDIA_SETTINGS_CACHE_NAME);
+			await settingsCache.put(mediaCacheSettingRequest(), new Response(String(message.enabled)));
+			mediaCacheEnabled = message.enabled;
+
+			if (!message.enabled) {
+				try {
+					await caches.delete(MEDIA_CACHE_NAME);
+				} catch (error) {
+					console.warn('Unable to clear cached CDN images:', error);
+				}
+			}
+
+			event.ports[0]?.postMessage({ ok: true });
+		} catch (error) {
+			console.error('Unable to update CDN image cache setting:', error);
+			event.ports[0]?.postMessage({ ok: false });
+		}
+	})());
+});
+
+const isMediaCacheEnabled = async () => {
+	if (typeof mediaCacheEnabled === 'boolean') return mediaCacheEnabled;
+
+	const settingsCache = await caches.open(MEDIA_SETTINGS_CACHE_NAME);
+	const storedSetting = await settingsCache.match(mediaCacheSettingRequest());
+	mediaCacheEnabled = storedSetting ? (await storedSetting.text()) === 'true' : true;
+	return mediaCacheEnabled;
+};
 
 const withLongTTL = (response) => {
 	const headers = new Headers(response.headers);
@@ -94,6 +134,8 @@ self.addEventListener('fetch', event => {
 
 	if (request.destination === 'image' && url.origin === MEDIA_ORIGIN) {
 		event.respondWith((async () => {
+			if (!await isMediaCacheEnabled()) return fetch(request);
+
 			const cache = await caches.open(MEDIA_CACHE_NAME);
 			const cached = await cache.match(request);
 			if (cached) return cached;
