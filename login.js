@@ -21,7 +21,7 @@ if (loginForm instanceof HTMLFormElement && pass instanceof HTMLInputElement && 
 
 		if (typeof email !== "string" || typeof password !== "string") return;
 		
-		furzona.login(email, password).then(_ => redirectIfLoggedIn());
+		furzona.login(email, password).then(redirectIfLoggedIn);
 	};
 
 	const forgotButton = document.getElementById("forgot-password-btn");
