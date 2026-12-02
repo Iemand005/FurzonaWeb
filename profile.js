@@ -153,6 +153,7 @@ function renderProfile(profile) {
 		const feed = new FurzonaPostListView({
 			list,
 			loadPosts: date => furzona.getUserPosts(user.id, date, category),
+			scrollTarget: window,
 			emptyText,
 			restoreOnBack: false,
 			onError: error => {
