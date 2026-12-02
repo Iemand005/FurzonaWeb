@@ -60,6 +60,7 @@ html, body, * {
 	scrollbar-color: #2d3240 #16181D;
 	overscroll-behavior-x: auto;
 	overscroll-behavior-y: contain;
+	min-height: 100%;
 }
 *::-webkit-scrollbar { width: 20px; height: 20px; }
 *::-webkit-scrollbar-track { background: #16181D; }
