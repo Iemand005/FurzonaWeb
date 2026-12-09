@@ -44,5 +44,17 @@
 		"photo &amp; video",
 		"social",
 		"social networking"
+	],
+	"shortcuts": [
+		{
+			"name": "Home",
+			"url": "",
+			"description": "Home page"
+		},
+		{
+			"name": "Profile",
+			"url": "/profile",
+			"description": "My profile"
+		}
 	]
 }
