@@ -185,14 +185,7 @@ header {
 	box-shadow: 0px 4px 16px 3px #000000b3;
 	position: sticky;
 	top: 0;
-	backdrop-filter: blur(10px);
-	border-top: none;
-	border-left: none;
-	border-right: none;
 	z-index: 100;
-	animation: reveal-border linear both;
-	animation-timeline: scroll(root block);
-	animation-range: 0 40px;
 }
 
 header img { display: none; }
