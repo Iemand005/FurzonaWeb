@@ -1,7 +1,6 @@
-{\
-workspace\:{\root\:\C:\Users\Lasse\Documents\Projects\FurzonaWeb\,\uuid\:\
-px
---package
-uuid
-uuid
-v4\}}
+{
+  "workspace": {
+    "root": "/Users/foobar/Projects/my-awesome-web-project",
+    "uuid": "cbe8c89a-dc32-41a0-aa9c-7ae74405ca19"
+  }
+}
