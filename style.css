@@ -194,7 +194,7 @@ header > section > *:not(:first-child) { margin-left: 10px; }
 header h1 { margin: 0; font-size: clamp(1.5rem, 2vw, 2.25rem); }
 header > nav { overflow-x: auto; display: flex; }
 header > nav > button { margin: 0 5px; }
-header button { background: none; }
+header button, header button:hover, header button:active { background: none; }
 header button img { width: 16px; height: 16px; display: block; pointer-events: none; border-radius: 0; }
 
 header .profile-btn { width: 36px; height: 36px; padding: 0; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
