@@ -443,7 +443,7 @@ class FurzonaPostListView {
 }
 
 class FurzonaUIBuilder {
-	
+
 }
 
 /** View-transition roles shared by the pageswap/pagereveal handlers. */
@@ -963,6 +963,7 @@ document.addEventListener("contextmenu", ev => {
 })
 
 const furzonaNavigator = new FurzonaNavigator(window.furzona);
+const uiBuilder = new FurzonaUIBuilder;
 const ui = new FurzonaUI(window.furzona, furzonaNavigator);
 
 // Keep the old page-level API working while pages migrate to the classes.
