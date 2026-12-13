@@ -241,7 +241,7 @@ header .profile-btn img { width: 100%; height: 100%; object-fit: cover; border-r
 main {
 	box-shadow: inset 0 0 10px rgba(11,12,16,.9);
 	padding: 20px 18px 32px;
-	display: flex;
+	display: block;
 	justify-content: center;
 	flex-direction: column;
 	align-items: center;
