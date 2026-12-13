@@ -9,7 +9,8 @@ const icons = [
 	"search",
 	"settings",
 	"home",
-  "chat_bubble",          // message bubble
+  "message", "chat", "comment",
+  "article", "text_snippet", "note", "insert_drive_file",
   "person",               // user
   "delete",               // trash can
   "emoji_emotions",       // emoji (smiley)
