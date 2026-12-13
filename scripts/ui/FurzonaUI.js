@@ -453,7 +453,7 @@ class FurzonaUI {
 	 * @param {Furzona} [furzona]
 	 * @param {FurzonaNavigator} [navigator]
 	 */
-	constructor(furzona = window.furzona, navigator = null) {
+	constructor(furzona, navigator) {
 		this.furzona = furzona;
 		this.navigator = navigator;
 		/** @type {WeakMap<Element, { renderedIds: Set<string>, posts: FurzonaPost[] }>} */
@@ -801,6 +801,9 @@ window.addEventListener("pagereveal", (event) => {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
+
+	const header = document.querySelector("header");
+
 	const navSection = (() => {
 		const navEl = document.querySelector("header nav");
 		if (navEl) return navEl;
