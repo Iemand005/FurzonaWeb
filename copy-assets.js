@@ -10,6 +10,7 @@ const icons = [
 	"settings",
 	"home",
 	"comment",
+	"thumb_up",
   "text_snippet",
   "person",               // user
   "delete",               // trash can
