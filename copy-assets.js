@@ -5,6 +5,10 @@ import path from "node:path";
 const style = "filled";
 const outDir = "src/assets/icons"; // change to your assets dir
 const icons = [
+	"arrow_back",
+	"search",
+	"settings",
+	"home",
   "chat_bubble",          // message bubble
   "person",               // user
   "delete",               // trash can
@@ -12,7 +16,6 @@ const icons = [
   "notifications",        // bell
   "notifications_active", // bell with the buzz lines
   "add",                  // plus
-  "warning",              // warning triangle
   "description",          // paper document with text lines
 ];
 
