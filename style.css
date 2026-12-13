@@ -297,7 +297,7 @@ input { flex: 1; }
 .post-card { max-width: 900px; }
 .profile-card {overflow: hidden;border-radius: 0;width: 100%;flex: 1;}
 .profile-card > article { overflow: hidden; border-radius: 0;padding: 12px; }
-#profile-card { overflow: clip; overscroll-behavior-y: auto; }
+#profile-card { overflow-y: auto; overscroll-behavior-y: auto; }
 
 /* ============================================================
    Feed post cards
