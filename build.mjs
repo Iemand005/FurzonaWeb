@@ -57,6 +57,9 @@ const HTML_FILES = [
 	"settings.html"
 ];
 
+/** Source code for the nav bar, evaluated during build to bake UI into HTML. */
+const NAV_SOURCE = fs.readFileSync(path.join(ROOT, "src", "nav.js"), "utf8");
+
 const SPECULATIVE_PREFETCH_PATHS = [
 	"./",
 	"./posts.html",
@@ -300,8 +303,23 @@ async function main() {
 
 	// 3. HTML with rewritten script tags.
 	for (const file of HTML_FILES) {
-		const html = fs.readFileSync(path.join(ROOT, file), "utf8");
+		let html = fs.readFileSync(path.join(ROOT, file), "utf8");
 		fs.writeFileSync(path.join(DIST, file), rewriteHtml(html, hashes, file));
+	}
+
+	// 3b. Bake the nav bar into each HTML file using JSDOM.
+	for (const file of HTML_FILES) {
+		const html = fs.readFileSync(path.join(DIST, file), "utf8");
+		const urlPath = file === "index.html" ? '/' : `/${file}`;
+		const dom = new JSDOM(html, {
+			url: `http://localhost${urlPath}`,
+			runScripts: 'outside-only',
+		});
+
+		dom.window.eval(NAV_SOURCE);            // defines nav globals and mounts the UI
+		dom.window.eval('mount();');            // call the entry point
+
+		fs.writeFileSync(path.join(DIST, file), dom.serialize());
 	}
 
 	// 4. Static files and assets.
