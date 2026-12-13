@@ -2,7 +2,9 @@
 	"scripts": {
 		"dev": "vite",
 		"build": "node build.mjs",
-		"preview": "vite preview"
+		"preview": "vite preview",
+		"icons": "node copy-assets.js",
+		"prebuild": "npm run icons"
 	},
 	"devDependencies": {
 		"@babel/cli": "^8.0.4",
