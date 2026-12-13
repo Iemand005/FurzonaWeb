@@ -25,6 +25,10 @@ html, body {
 /* -------- Colors: dark (default) -------- */
 html, body { background-color: #16181D; }
 html, body, button, input, select, textarea { color: #f3f6fb; }
+body {
+	display: flex;
+    flex-direction: column;
+}
 
 button, a, .profile-row .pfp, .avatar { background: #2d3240; border: none; }
 button:disabled, button:disabled:hover { background: #22262f; color: #7a8094; }
