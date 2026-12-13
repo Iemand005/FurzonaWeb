@@ -285,7 +285,7 @@ input { flex: 1; }
    Cards
    ============================================================ */
 .card { border-radius: 18px; }
-.post, .post-card { padding: 12px; }
+.post, .post-card { padding: 12px; margin: 20px; }
 .login-card { max-width: 420px; padding: 24px; width: 100%; margin: auto; }
 .login-card h1 { margin: 0 0 16px; font-size: 1.6rem; }
 .settings-card { max-width: 640px; padding: 24px; width: 100%; margin: auto; }
