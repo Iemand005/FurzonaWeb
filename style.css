@@ -245,8 +245,9 @@ main {
 	justify-content: center;
 	overflow-y: auto;
 	flex: 1;
-	    margin: auto;
+	margin: auto;
 	/* align-items: center; */
+	width: 100%;
 }
 main > * { flex: 1; width: 100%; }
 #error-container { position: absolute; }
@@ -294,7 +295,7 @@ input { flex: 1; }
 .setting-toggle input { flex: 0 0 auto; width: 20px; height: 20px; accent-color: #8b7cff; }
 .settings-card .meta { margin-top: 12px; }
 .post-card { max-width: 900px; }
-.profile-card { overflow: hidden; border-radius: 0; }
+.profile-card {overflow: hidden;border-radius: 0;width: 100%;flex: 1;}
 .profile-card > article { overflow: hidden; border-radius: 0;padding: 12px; }
 #profile-card { overflow: clip; overscroll-behavior-y: auto; }
 
