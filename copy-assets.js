@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 /** @type {"filled" | "outlined" | "round" | "sharp" | "two-tone"} */
-const style = "outlined"; // filled | outlined | round | sharp | two-tone
+const style = "outlined";
 const outDir = "src/assets/icons"; // change to your assets dir
 const icons = ["home", "search", "settings", "arrow_back"];
 
