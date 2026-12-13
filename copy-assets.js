@@ -3,7 +3,7 @@ import path from "node:path";
 
 /** @type {"filled" | "outlined" | "round" | "sharp" | "two-tone"} */
 const style = "filled";
-const outDir = "src/assets/icons"; // change to your assets dir
+const outDir = "assets/icons"; // change to your assets dir
 const icons = [
 	"arrow_back",
 	"search",
