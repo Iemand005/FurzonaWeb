@@ -1,0 +1,25 @@
+import fs from "node:fs";
+import path from "node:path";
+
+const style = "outlined"; // filled | outlined | round | sharp | two-tone
+const outDir = "src/assets/icons"; // change to your assets dir
+const icons = ["home", "search", "settings", "arrow_back"];
+
+const srcDir = path.join("node_modules/@material-design-icons/svg", style);
+
+fs.rmSync(outDir, { recursive: true, force: true }); // keeps the folder in sync with the list
+fs.mkdirSync(outDir, { recursive: true });
+
+let missing = 0;
+for (const name of icons) {
+  const src = path.join(srcDir, `${name}.svg`);
+  if (!fs.existsSync(src)) {
+    console.error(`Missing icon: ${name} (${style})`);
+    missing++;
+    continue;
+  }
+  fs.copyFileSync(src, path.join(outDir, `${name}.svg`));
+}
+
+console.log(`Copied ${icons.length - missing} icons to ${outDir}`);
+if (missing) process.exit(1);
