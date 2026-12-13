@@ -2,9 +2,19 @@ import fs from "node:fs";
 import path from "node:path";
 
 /** @type {"filled" | "outlined" | "round" | "sharp" | "two-tone"} */
-const style = "outlined";
+const style = "filled";
 const outDir = "src/assets/icons"; // change to your assets dir
-const icons = ["home", "search", "settings", "arrow_back"];
+const icons = [
+  "chat_bubble",          // message bubble
+  "person",               // user
+  "delete",               // trash can
+  "emoji_emotions",       // emoji (smiley)
+  "notifications",        // bell
+  "notifications_active", // bell with the buzz lines
+  "add",                  // plus
+  "warning",              // warning triangle
+  "description",          // paper document with text lines
+];
 
 const srcDir = path.join("node_modules/@material-design-icons/svg", style);
 
