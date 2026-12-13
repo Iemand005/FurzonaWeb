@@ -863,7 +863,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		button.id = "nav-home-button";
 		button.title = "Home";
 		const img = document.createElement("img");
-		img.src = "assets/home.svg";
+		img.src = "assets/icons/home.svg";
 		img.alt = "Home";
 		button.appendChild(img);
 		button.onclick = goHome;
