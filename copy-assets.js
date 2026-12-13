@@ -9,15 +9,14 @@ const icons = [
 	"search",
 	"settings",
 	"home",
-  "message", "chat", "comment",
-  "article", "text_snippet", "note", "insert_drive_file",
+	"comment",
+  "text_snippet",
   "person",               // user
   "delete",               // trash can
   "emoji_emotions",       // emoji (smiley)
   "notifications",        // bell
   "notifications_active", // bell with the buzz lines
   "add",                  // plus
-  "description",          // paper document with text lines
 ];
 
 const srcDir = path.join("node_modules/@material-design-icons/svg", style);
