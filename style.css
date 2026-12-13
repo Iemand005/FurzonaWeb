@@ -302,7 +302,7 @@ input { flex: 1; }
 .post h2 { margin: 12px 0 0; font-size: 1.15rem; line-height: 1.45; word-break: break-word; }
 .post .post-desc { margin: 8px 0 0; word-break: break-word; white-space: pre-wrap; font-size: 0.95rem; line-height: 1.45; flex-grow: 1; }
 
-.post img, .banner { display: block; width: 100%; height: 220 px; object-fit: cover; transition: filter 100ms linear; border-radius: 0; }
+.post img, .banner { display: block; width: 100%; height: 220px; object-fit: cover; transition: filter 100ms linear; border-radius: 0; }
 .post img:hover { filter: brightness(0.7); }
 .post .pfp, .avatar { width: 48px; height: 48px; object-fit: cover; }
 
