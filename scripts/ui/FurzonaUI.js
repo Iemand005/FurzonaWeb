@@ -442,6 +442,10 @@ class FurzonaPostListView {
 	}
 }
 
+class FurzonaUIBuilder {
+	
+}
+
 /** View-transition roles shared by the pageswap/pagereveal handlers. */
 const vtRoles = ["avatar", "name", "title", "image"];
 /** @type {Record<string, [Element | null, string]> | null} */
