@@ -1,5 +1,5 @@
 const profileParams = new URLSearchParams(window.location.search);
-const profileId = profileParams.get("id");
+const profileId = profileParams.get("id") || furzona.user && furzona.user.id;
 const bannerEl = document.getElementById("profile-banner");
 const profileTopEl = document.querySelector(".profile-top");
 const avatarEl = document.getElementById("profile-avatar");
