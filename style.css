@@ -28,10 +28,6 @@ html, body, button, input, select, textarea { color: #f3f6fb; }
 button, a, .profile-row .pfp, .avatar { background: #2d3240; }
 button:disabled, button:disabled:hover { background: #22262f; color: #7a8094; }
 
-header, button, a, .stat, .banner, .avatar, .comment, input, textarea, .card, #post-comments {
-	border: 1px solid rgba(255,255,255,.08);
-}
-
 input, select, textarea, .comment, .stat { background: #161b22; }
 input::placeholder { color: #7a8094; }
 input:focus { outline: 2px solid #3a4154; outline-offset: 1px; }
