@@ -1126,4 +1126,24 @@ interface ApiEndpoints {
 	};
 }
 
+/** Icon names available from FurzonaUIBuilder.icon() / ui.icon(). */
+type FurzonaIconName =
+	| "add"
+	| "arrow_back"
+	| "arrow_forward"
+	| "comment"
+	| "delete"
+	| "emoji_emotions"
+	| "heart"
+	| "heart-liked"
+	| "home"
+	| "menu"
+	| "notifications"
+	| "notifications_active"
+	| "person"
+	| "search"
+	| "settings"
+	| "text_snippet"
+	| "thumb_up";
+
 type ProbeResult = { endpoint: string, methods: Method[] };
