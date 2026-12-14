@@ -6,21 +6,22 @@ import ts from "typescript";
 const style = "filled";
 const uiFile = path.resolve("scripts/ui/FurzonaUI.js");
 const icons = [
-  "arrow_back",
-  "arrow_forward",
-  "search",
-  "settings",
-  "home",
-  "comment",
-  "thumb_up",
-  "menu",
-  "text_snippet",
-  "person",
-  "delete",
-  "emoji_emotions",
-  "notifications",
-  "notifications_active",
-  "add",
+	"arrow_back",
+	"arrow_forward",
+	"search",
+	"settings",
+	"home",
+	"comment",
+	"thumb_up",
+	"menu",
+	"text_snippet",
+	"person",
+	"delete",
+	"emoji_emotions",
+	"notifications",
+	"notifications_active",
+	"add",
+	"flag"
 ];
 
 const srcDir = path.join("node_modules/@material-design-icons/svg", style);
@@ -29,15 +30,15 @@ const srcDir = path.join("node_modules/@material-design-icons/svg", style);
 const map = {};
 let missing = 0;
 for (const name of icons) {
-  const src = path.join(srcDir, name + ".svg");
-  if (!fs.existsSync(src)) {
-    console.error(`Missing icon: ${name} (${style})`);
-    missing++;
-    continue;
-  }
-  let svg = fs.readFileSync(src, "utf8").trim();
-  svg = svg.replace("<svg ", '<svg fill="currentColor" ');
-  map[name] = svg;
+	const src = path.join(srcDir, name + ".svg");
+	if (!fs.existsSync(src)) {
+		console.error(`Missing icon: ${name} (${style})`);
+		missing++;
+		continue;
+	}
+	let svg = fs.readFileSync(src, "utf8").trim();
+	svg = svg.replace("<svg ", '<svg fill="currentColor" ');
+	map[name] = svg;
 }
 
 const heartSvg = `<svg width="16" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -53,25 +54,25 @@ const sourceFile = ts.createSourceFile(uiFile, sourceText, ts.ScriptTarget.Lates
 /** @type {{ start: number, end: number } | null} */
 let target = null;
 for (const stmt of sourceFile.statements) {
-  if (!ts.isVariableStatement(stmt)) continue;
-  for (const decl of stmt.declarationList.declarations) {
-    if (!ts.isIdentifier(decl.name) || decl.name.text !== "FURZONA_ICONS") continue;
-    if (!decl.initializer) continue;
-    let expr = decl.initializer;
-    if (ts.isParenthesizedExpression(expr)) expr = expr.expression;
-    if (ts.isAsExpression(expr)) expr = expr.expression;
-    if (ts.isParenthesizedExpression(expr)) expr = expr.expression;
-    if (!ts.isObjectLiteralExpression(expr)) continue;
-    target = { start: expr.getStart(sourceFile), end: expr.getEnd() };
-  }
+	if (!ts.isVariableStatement(stmt)) continue;
+	for (const decl of stmt.declarationList.declarations) {
+		if (!ts.isIdentifier(decl.name) || decl.name.text !== "FURZONA_ICONS") continue;
+		if (!decl.initializer) continue;
+		let expr = decl.initializer;
+		if (ts.isParenthesizedExpression(expr)) expr = expr.expression;
+		if (ts.isAsExpression(expr)) expr = expr.expression;
+		if (ts.isParenthesizedExpression(expr)) expr = expr.expression;
+		if (!ts.isObjectLiteralExpression(expr)) continue;
+		target = { start: expr.getStart(sourceFile), end: expr.getEnd() };
+	}
 }
 if (!target) throw new Error("Could not find FURZONA_ICONS object literal in " + uiFile);
 
 const props = Object.keys(map).map((name) =>
-  ts.factory.createPropertyAssignment(
-    ts.factory.createStringLiteral(name),
-    ts.factory.createStringLiteral(map[name]),
-  ),
+	ts.factory.createPropertyAssignment(
+		ts.factory.createStringLiteral(name),
+		ts.factory.createStringLiteral(map[name]),
+	),
 );
 const objectLiteral = ts.factory.createObjectLiteralExpression(props, true);
 const printer = ts.createPrinter({ newLine: ts.NewLineKind.LineFeed, removeComments: false });
