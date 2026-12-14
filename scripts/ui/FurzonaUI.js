@@ -494,6 +494,7 @@ class FurzonaUIBuilder {
 		nav.appendChild(this.iconButton("menu"));
 		nav.appendChild(this.iconButton("menu"));
 		nav.appendChild(this.iconButton("menu"));
+		header.appendChild(nav);
 		return header;
 	}
 
