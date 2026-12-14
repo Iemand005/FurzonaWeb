@@ -444,7 +444,8 @@ class FurzonaPostListView {
 
 class FurzonaUIBuilder {
 	buildHeader() {
-
+		document.createElement("header");
+		
 	}
 }
 
