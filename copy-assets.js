@@ -14,6 +14,7 @@ const icons = [
 	"comment",
 	"thumb_up",
 	"menu",
+	"more_vert",
 	"text_snippet",
 	"person",
 	"delete",
