@@ -23,7 +23,7 @@ html, body {
    ============================================================ */
 
 /* -------- Colors: dark (default) -------- */
-html, body { background-color: #16181D; }
+html, body { background-color: #1D1B20; }
 html, body, button, input, select, textarea { color: #f3f6fb; }
 body {
 	display: flex;
@@ -37,7 +37,7 @@ input, select, textarea, .comment, .stat { background: #161b22; }
 input::placeholder { color: #7a8094; }
 input:focus { outline: 2px solid #3a4154; outline-offset: 1px; }
 
-.card { background: #1d212a; box-shadow: 0 10px 24px rgba(0,0,0,.18); }
+.card { background: #211F26; box-shadow: 0 10px 24px rgba(0,0,0,.18); }
 .post { background: linear-gradient(180deg, #202330 0%, #1a1d27 100%); }
 .comment { background: #161b22; }
 
