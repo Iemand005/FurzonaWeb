@@ -203,7 +203,7 @@ header {
 header img { display: none; }
 header > section { display: flex; align-items: center; }
 header > section > *:not(:first-child) { margin-left: 10px; }
-header h1 { margin: 0; font-size: clamp(1.5rem, 2vw, 2.25rem); }
+header h1 { margin: 0; font-size: clamp(1.5rem, 2vw, 2.25rem); font-weight: 100; }
 header > nav { overflow-x: auto; display: flex; }
 header > nav > button { margin: 0 5px; }
 header button { background: none !important; }
