@@ -4,12 +4,20 @@ const settingsStatus = document.getElementById("settings-status");
 const settings = document.getElementById("settings");
 
 if (settings) {
-	settings.appendChild(UI.toggleList([{
-		label: "Position menu to the left",
-		onToggle: checked => {
-			
+	settings.appendChild(UI.toggleList([
+		{
+			label: "Position menu to the left",
+			onToggle: checked => {
+
+			}
+		},
+		{
+			label: "Position menu to the left",
+			onToggle: checked => {
+				
+			}
 		}
-	}]))
+	]))
 }
 
 if (imageCacheToggle instanceof HTMLInputElement && settingsStatus instanceof HTMLElement) {
