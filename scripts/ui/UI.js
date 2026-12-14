@@ -23,5 +23,9 @@ UI.toggleList = function(items) {
  * @param {HTMLElement} content
  */
 UI.section = function(title, content) {
-
+	const section = document.createElement("section");
+	const header = document.createElement("h2");
+	header.textContent = title;"h2"
+	section.appendChild(header);
+	section.appendChild()
 }
