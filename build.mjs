@@ -61,7 +61,7 @@ const HTML_FILES = [
 const HEADER_CONFIG = {
 	"index.html": { title: "Home", options: { backButton: false, forwardButton: false, notificationsButton: true, searchButton: true, menuButton: true, loginLink: true } },
 	"post.html": { title: "Post", options: { backButton: true, forwardButton: true, searchButton: true, settingsButton: true } },
-	"profile.html": { title: "Profile", options: { backButton: true, forwardButton: false, smileyButton: true, menuButton: true } },
+	"profile.html": { title: "Profile", options: { backButton: true, forwardButton: false, smileyButton: true, menuButton: true, menuIcon: "more_vert" } },
 	"search.html": { title: "Search", options: { searchButton: true } },
 	"login.html": { title: "Login", options: { searchButton: true } },
 	"create-post.html": { title: "New Post", options: { backButton: true, forwardButton: true, searchButton: true, settingsButton: true } },

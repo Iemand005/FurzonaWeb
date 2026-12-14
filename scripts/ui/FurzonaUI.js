@@ -523,7 +523,7 @@ class FurzonaUIBuilder {
 		if (opts.searchButton) addButton("nav-search", "search", "Search");
 		if (opts.settingsButton) addButton("nav-settings", "settings", "Settings");
 		if (opts.smileyButton) addButton("nav-smiley", "emoji_emotions", "Reactions");
-		if (opts.menuButton) addButton("nav-menu", "menu", "Menu");
+		if (opts.menuButton) addButton("nav-menu", opts.menuIcon || "menu", "Menu");
 
 		if (opts.newPostButton) {
 			const newPostBtn = document.createElement("button");
