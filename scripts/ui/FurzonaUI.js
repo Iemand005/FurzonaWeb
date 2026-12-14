@@ -496,6 +496,10 @@ class FurzonaUIBuilder {
 		return header;
 	}
 
+	buildMenu() {
+		
+	}
+
 	/**
 	 * Create an inline SVG icon element.
 	 * The icon uses `currentColor`, so its color follows the surrounding text/CSS color.
