@@ -442,6 +442,27 @@ class FurzonaPostListView {
 	}
 }
 
+/**
+ * @typedef {(
+ *  "add" |
+ *  "arrow_back" |
+ *  "comment" |
+ *  "delete" |
+ *  "emoji_emotions" |
+ *  "heart" |
+ *  "heart-liked" |
+ *  "home" |
+ *  "menu" |
+ *  "notifications" |
+ *  "notifications_active" |
+ *  "person" |
+ *  "search" |
+ *  "settings" |
+ *  "text_snippet" |
+ *  "thumb_up"
+ * )} FurzonaIconName
+ */
+
 class FurzonaUIBuilder {
 	/** 
 	 * @param {string} title 
@@ -459,6 +480,46 @@ class FurzonaUIBuilder {
 		const burgerMenu  = document.createElement("button");
 		header.appendChild(burgerMenu);
 		return header;
+	}
+
+	/**
+	 * Create an inline SVG icon element.
+	 * The icon uses `currentColor`, so its color follows the surrounding text/CSS color.
+	 * @param {FurzonaIconName} name
+	 * @param {{ className?: string, label?: string }} [options]
+	 * @returns {SVGElement}
+	 */
+	icon(name, options = {}) {
+		return FurzonaUIBuilder.icon(name, options);
+	}
+
+	/**
+	 * Create an inline SVG icon element.
+	 * @param {FurzonaIconName} name
+	 * @param {{ className?: string, label?: string }} [options]
+	 * @returns {SVGElement}
+	 */
+	static icon(name, options = {}) {
+		const icons = /** @type {Record<string, string> | undefined} */ (globalThis.FURZONA_ICONS);
+		const svgSource = icons?.[name];
+		if (!svgSource) throw new Error(`Unknown icon: ${name}`);
+
+		const template = document.createElement("template");
+		template.innerHTML = svgSource.trim();
+		const node = template.content.firstElementChild;
+		if (!(node instanceof SVGElement)) throw new Error(`Invalid SVG icon: ${name}`);
+
+		const svg = /** @type {SVGElement} */ (node.cloneNode(true));
+		svg.classList.add("ui-icon");
+		svg.dataset.icon = name;
+		svg.setAttribute("aria-hidden", options.label ? "false" : "true");
+		svg.setAttribute("focusable", "false");
+		if (options.label) {
+			svg.setAttribute("role", "img");
+			svg.setAttribute("aria-label", options.label);
+		}
+		if (options.className) svg.classList.add(...options.className.split(/\s+/).filter(Boolean));
+		return svg;
 	}
 }
 
@@ -482,6 +543,15 @@ class FurzonaUI {
 
 	HEART_UNLIKED = "assets/heart.svg";
 	HEART_LIKED = "assets/heart-liked.svg";
+
+	/**
+	 * @param {FurzonaIconName} name
+	 * @param {{ className?: string, label?: string }} [options]
+	 * @returns {SVGElement}
+	 */
+	icon(name, options) {
+		return FurzonaUIBuilder.icon(name, options);
+	}
 
 	/** @param {unknown} result @returns {{ liked: boolean|null, likes: number|null }} */
 	normalize = (result) => {
@@ -507,9 +577,7 @@ class FurzonaUI {
 		button.type = "button";
 		button.className = "like-btn";
 
-		const heart = document.createElement("img");
-		heart.src = liked ? this.HEART_LIKED : this.HEART_UNLIKED;
-		heart.alt = "";
+		let heart = this.icon(liked ? "heart-liked" : "heart", { className: "like-icon" });
 
 		const count = document.createElement("span");
 		count.className = "like-count";
@@ -530,7 +598,9 @@ class FurzonaUI {
 				if (newLiked !== null) {
 					liked = newLiked;
 					button.classList.toggle("liked", liked);
-					heart.src = liked ? this.HEART_LIKED : this.HEART_UNLIKED;
+					const nextHeart = this.icon(liked ? "heart-liked" : "heart", { className: "like-icon" });
+					heart.replaceWith(nextHeart);
+					heart = nextHeart;
 				}
 				if (newLikes !== null) count.textContent = String(newLikes);
 			} catch (error) {
