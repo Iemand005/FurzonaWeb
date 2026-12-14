@@ -6,7 +6,7 @@ const settings = document.getElementById("settings");
 if (settings) {
 	settings.appendChild(UI.sections([
 		{
-			title: "",
+			title: "Personaliation",
 			content: UI.toggleList([
 				{
 					label: "Position menu to the left",
