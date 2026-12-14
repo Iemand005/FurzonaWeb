@@ -1,6 +1,11 @@
 const IMAGE_CACHE_SETTING_KEY = "furzona.cacheCdnImages";
 const imageCacheToggle = document.getElementById("cache-cdn-images");
 const settingsStatus = document.getElementById("settings-status");
+const settings = document.getElementById("settings");
+
+if (settings) {
+	settings.appendChild(UI.toggleList())
+}
 
 if (imageCacheToggle instanceof HTMLInputElement && settingsStatus instanceof HTMLElement) {
 	imageCacheToggle.checked = localStorage.getItem(IMAGE_CACHE_SETTING_KEY) !== "false";
