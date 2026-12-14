@@ -443,10 +443,13 @@ class FurzonaPostListView {
 }
 
 class FurzonaUIBuilder {
-	/** @param {string} title */
-	buildHeader(title) {
+	/** 
+	 * @param {string} title 
+	 * @param {boolean} [backButton]
+	 */
+	buildHeader(title, backButton) {
 		const header = document.createElement("header");
-
+		if (backButton) 
 	}
 }
 
