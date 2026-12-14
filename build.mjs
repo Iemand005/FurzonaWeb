@@ -308,16 +308,41 @@ async function main() {
 	}
 
 	// 3b. Bake the nav bar into each HTML file using JSDOM.
+	const iconSource = fs.readFileSync(path.join(ROOT, "scripts/ui/furzona-icons.js"), "utf8");
+	const uiBuilderSource = fs.readFileSync(path.join(ROOT, "scripts/ui/FurzonaUI.js"), "utf8");
 	for (const file of HTML_FILES) {
 		const html = fs.readFileSync(path.join(DIST, file), "utf8");
-		const urlPath = file === "index.html" ? '/' : `/${file}`;
+		const urlPath = file === "index.html" ? "/" : `/${file}`;
 		const dom = new JSDOM(html, {
 			url: `http://localhost${urlPath}`,
-			runScripts: 'outside-only',
+			runScripts: "outside-only",
 		});
 
+		// Provide icon data + builder so nav rendering uses the same icon source.
+		dom.window.eval(iconSource);
+		dom.window.eval(`window.FurzonaUIBuilder = class FurzonaUIBuilder {
+	static icon(name, options = {}) {
+		const svgSource = window.FURZONA_ICONS?.[name];
+		if (!svgSource) throw new Error("Unknown icon: " + name);
+		const template = document.createElement("template");
+		template.innerHTML = String(svgSource).trim();
+		const node = template.content.firstElementChild;
+		if (!(node instanceof window.SVGElement)) throw new Error("Invalid SVG icon: " + name);
+		const svg = node.cloneNode(true);
+		svg.classList.add("ui-icon");
+		svg.dataset.icon = name;
+		svg.setAttribute("aria-hidden", options.label ? "false" : "true");
+		svg.setAttribute("focusable", "false");
+		if (options.label) {
+			svg.setAttribute("role", "img");
+			svg.setAttribute("aria-label", options.label);
+		}
+		if (options.className) svg.classList.add(...String(options.className).split(/\\s+/).filter(Boolean));
+		return svg;
+	}
+};`);
 		dom.window.eval(NAV_SOURCE);            // defines nav globals and mounts the UI
-		dom.window.eval('mount();');            // call the entry point
+		dom.window.eval("mount();");            // call the entry point
 
 		fs.writeFileSync(path.join(DIST, file), dom.serialize());
 	}
