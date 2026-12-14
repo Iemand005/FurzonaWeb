@@ -38,7 +38,6 @@ input::placeholder { color: #7a8094; }
 input:focus { outline: 2px solid #3a4154; outline-offset: 1px; }
 
 .card { background: #211F26; box-shadow: 0 10px 24px rgba(0,0,0,.18); }
-.post { background: linear-gradient(180deg, #202330 0%, #1a1d27 100%); }
 .comment { background: #161b22; }
 
 .field, .post .post-desc, .stat span, #post-comments h3, .comment .meta { color: #b9c3d4; }
