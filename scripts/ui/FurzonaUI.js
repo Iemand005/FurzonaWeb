@@ -963,17 +963,41 @@ window.addEventListener("pagereveal", (event) => {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
+	const isLoginPage = endsWith(window.location.pathname, "login.html");
+	const isSearchPage = endsWith(window.location.pathname, "search.html");
+	const isHomePage = endsWith(window.location.pathname, "index.html") || window.location.pathname === "/" || window.location.pathname.endsWith("/");
 
+	const existingHeader = document.querySelector("header");
+	// Build-time may bake a header; only create one at runtime when missing.
+	// This keeps source HTML runnable as a plain website.
+	const shouldReplaceHeader = !existingHeader || !existingHeader.dataset.bakedBy;
+	if (shouldReplaceHeader) {
+		const title = existingHeader?.querySelector("h1")?.textContent?.trim()
+			|| document.querySelector("title")?.textContent?.replace(/^Furzona Lite\s*-\s*/i, "")
+			|| "Furzona";
+		const isProfilePage = endsWith(window.location.pathname, "profile.html");
+		const builtHeader = uiBuilder.buildHeader(title, isProfilePage
+			? { backButton: true, forwardButton: false, smileyButton: true, menuButton: true, menuIcon: "more_vert" }
+			: {
+				backButton: !isHomePage && !isLoginPage && !isSearchPage,
+				forwardButton: !isHomePage && !isLoginPage && !isSearchPage,
+				notificationsButton: isHomePage,
+				searchButton: true,
+				settingsButton: !isLoginPage && !isSearchPage && !isHomePage,
+				menuButton: isHomePage,
+				newPostButton: false,
+				loginLink: !isLoginPage
+			});
+		if (existingHeader) existingHeader.replaceWith(builtHeader);
+		else document.body.prepend(builtHeader);
+	}
 
-
-	const header = document.querySelector("header");
-
-	const newHeader = uiBuilder.buildHeader("Home", false);
-
-	header?.replaceWith(newHeader);
-
-	const menu = uiBuilder.buildMenu();
-	document.body.appendChild(menu);
+	// Keep a menu root for future UI; no-op if not used yet.
+	if (!document.querySelector("dialog.menu-root")) {
+		const menu = uiBuilder.buildMenu();
+		menu.className = "menu-root";
+		document.body.appendChild(menu);
+	}
 
 	const navSection = (() => {
 		const navEl = document.querySelector("header nav");
@@ -983,12 +1007,9 @@ document.addEventListener("DOMContentLoaded", () => {
 		return document.querySelector("header section:nth-child(2)") || null;
 	})();
 
-	const isLoginPage = endsWith(window.location.pathname, "login.html");
-	if (isLoginPage) return;
-
-	const addLoginLink = () => {
-		if (window.furzona?.isLoggedIn) return;
-		if (!navSection) return;
+	const ensureLoginLink = () => {
+		if (isLoginPage || window.furzona?.isLoggedIn || !navSection) return;
+		if (navSection.querySelector("a.login-link")) return;
 		const link = document.createElement("a");
 		link.className = "login-link";
 		link.href = "login.html";
@@ -998,8 +1019,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 	const addProfileButton = () => {
 		const me = window.furzona?.user;
-		if (!me || !window.furzona?.isLoggedIn) return;
-		if (!navSection) return;
+		if (!me || !window.furzona?.isLoggedIn || !navSection) return;
+		if (navSection.querySelector("button.profile-btn")) return;
 		const button = document.createElement("button");
 		button.type = "button";
 		button.className = "profile-btn";
@@ -1015,20 +1036,32 @@ document.addEventListener("DOMContentLoaded", () => {
 		navSection.appendChild(button);
 	};
 
-	const searchButton = document.getElementById("nav-search");
-	if (searchButton) {
-		searchButton.addEventListener("click", () => {
-			window.location.href = "search.html";
-		});
-	}
+	const bindNavButton = (id, handler) => {
+		const el = document.getElementById(id);
+		if (!el || el.dataset.bound === "1") return;
+		el.addEventListener("click", handler);
+		el.dataset.bound = "1";
+	};
+
+	bindNavButton("nav-search", () => { window.location.href = "search.html"; });
+	bindNavButton("nav-settings", () => { window.location.href = "settings.html"; });
+	bindNavButton("nav-new-post", () => { window.location.href = "create-post.html"; });
+	bindNavButton("nav-menu", () => {
+		const dialog = document.querySelector("dialog.menu-root");
+		if (dialog instanceof HTMLDialogElement) {
+			if (dialog.open) dialog.close();
+			else dialog.showModal();
+		}
+	});
 
 	const homeImg = document.getElementById("nav-home");
-	if (homeImg) {
-		homeImg.addEventListener("click", () => {
-			window.location.href = "index.html";
-		});
+	if (homeImg && homeImg.dataset.bound !== "1") {
+		homeImg.addEventListener("click", () => { window.location.href = "index.html"; });
 		homeImg.style.cursor = "pointer";
+		homeImg.dataset.bound = "1";
 	}
+	ensureLoginLink();
+	addProfileButton();
 
 	const addNavHomeButton = () => {
 		if (!navSection || document.getElementById("nav-home-button")) return;
