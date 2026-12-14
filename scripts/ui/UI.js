@@ -22,6 +22,6 @@ class UIBuilder {
 			label.appendChild(checkbox);
 		});
 
-		return list;
+		return this;
 	}
 }
