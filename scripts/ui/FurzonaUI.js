@@ -1046,11 +1046,11 @@ document.addEventListener("DOMContentLoaded", () => {
 	window.addEventListener("popstate", syncForwardState);
 	window.navigation?.addEventListener("navigate", syncForwardState);
 
-	addNavHomeButton();
-	addSettingsButton();
-	addNewPostButton();
-	addProfileButton();
-	addLoginLink();
+	// addNavHomeButton();
+	// addSettingsButton();
+	// addNewPostButton();
+	// addProfileButton();
+	// addLoginLink();
 	syncForwardState();
 
 	if ('serviceWorker' in navigator) {
