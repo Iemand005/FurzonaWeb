@@ -194,7 +194,7 @@ header {
 	align-items: center;
 	padding: 16px 2px;
 	background: #2B2930;
-	box-shadow: 0px 4px 16px 3px #000000b3;
+	/* box-shadow: 0px 4px 16px 3px #000000b3; */
 	top: 0;
 	z-index: 100;
 }
