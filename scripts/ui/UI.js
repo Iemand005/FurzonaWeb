@@ -1,6 +1,6 @@
 function UI() {}
 
-/** @param {{label: string, onClick: (checked: boolean) => void}[]} items  */
+/** @param {{label: string, onToggle: (checked: boolean) => void}[]} items  */
 UI.toggleList = function(items) {
 
 	const list = document.createElement("ul");
@@ -10,12 +10,10 @@ UI.toggleList = function(items) {
 		const checkbox = document.createElement("input");
 		checkbox.type = "checkbox";
 		label.textContent = item.label;
-		checkbox.ontoggle = () => item.onClick(checkbox.checked);
+		checkbox.ontoggle = () => item.onToggle(checkbox.checked);
 		listItem.appendChild(label);
 		label.appendChild(checkbox);
 	});
 
-	this.t
-
 	return list;
-}
+};
