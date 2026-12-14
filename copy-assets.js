@@ -1,9 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
+import ts from "typescript";
 
 /** @type {"filled" | "outlined" | "round" | "sharp" | "two-tone"} */
 const style = "filled";
-const outFile = "scripts/ui/furzona-icons.js";
+const uiFile = path.resolve("scripts/ui/FurzonaUI.js");
 const icons = [
   "arrow_back",
   "arrow_forward",
@@ -23,7 +24,6 @@ const icons = [
 ];
 
 const srcDir = path.join("node_modules/@material-design-icons/svg", style);
-fs.mkdirSync(path.dirname(outFile), { recursive: true });
 
 /** @type {Record<string, string>} */
 const map = {};
@@ -51,23 +51,41 @@ function cleanCustomSvg(file) {
   return svg.trim();
 }
 
-// Custom app icons (not from Material package).
 map["heart"] = cleanCustomSvg("assets/heart.svg");
 map["heart-liked"] = cleanCustomSvg("assets/heart-liked.svg");
 
-const names = Object.keys(map);
-const typeUnion = names.map((n) => JSON.stringify(n)).join(" | ");
-const lines = [];
-lines.push("/** @typedef {" + typeUnion + "} FurzonaIconName */");
-lines.push("/** @type {Record<FurzonaIconName, string>} */");
-lines.push("const FURZONA_ICONS = {");
-for (const name of names) {
-  lines.push("  " + JSON.stringify(name) + ": " + JSON.stringify(map[name]) + ",");
-}
-lines.push("};");
-lines.push('if (typeof window !== "undefined") window.FURZONA_ICONS = FURZONA_ICONS;');
-lines.push("");
+const sourceText = fs.readFileSync(uiFile, "utf8");
+const sourceFile = ts.createSourceFile(uiFile, sourceText, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
 
-fs.writeFileSync(outFile, lines.join("\n"));
-console.log(`Wrote ${names.length} icons to ${outFile}`);
+/** @type {{ start: number, end: number } | null} */
+let target = null;
+for (const stmt of sourceFile.statements) {
+  if (!ts.isVariableStatement(stmt)) continue;
+  for (const decl of stmt.declarationList.declarations) {
+    if (!ts.isIdentifier(decl.name) || decl.name.text !== "FURZONA_ICONS") continue;
+    if (!decl.initializer) continue;
+    let expr = decl.initializer;
+    if (ts.isParenthesizedExpression(expr)) expr = expr.expression;
+    if (ts.isAsExpression(expr)) expr = expr.expression;
+    if (ts.isParenthesizedExpression(expr)) expr = expr.expression;
+    if (!ts.isObjectLiteralExpression(expr)) continue;
+    target = { start: expr.getStart(sourceFile), end: expr.getEnd() };
+  }
+}
+if (!target) throw new Error("Could not find FURZONA_ICONS object literal in " + uiFile);
+
+const props = Object.keys(map).map((name) =>
+  ts.factory.createPropertyAssignment(
+    ts.factory.createStringLiteral(name),
+    ts.factory.createStringLiteral(map[name]),
+  ),
+);
+const objectLiteral = ts.factory.createObjectLiteralExpression(props, true);
+const printer = ts.createPrinter({ newLine: ts.NewLineKind.LineFeed, removeComments: false });
+const printed = printer.printNode(ts.EmitHint.Expression, objectLiteral, sourceFile);
+
+const next = sourceText.slice(0, target.start) + printed + sourceText.slice(target.end);
+fs.writeFileSync(uiFile, next);
+
+console.log(`Updated ${uiFile} with ${Object.keys(map).length} icons`);
 if (missing) process.exit(1);
