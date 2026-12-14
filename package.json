@@ -22,5 +22,6 @@
 	},
 	"dependencies": {
 		"vite": "^8.4.0"
-	}
+	},
+	"type": "module"
 }
