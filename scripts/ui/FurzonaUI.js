@@ -443,8 +443,8 @@ class FurzonaPostListView {
 }
 
 class FurzonaUIBuilder {
-	buildNavBar() {
-		
+	buildHeader() {
+
 	}
 }
 
