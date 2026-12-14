@@ -465,9 +465,11 @@ const FURZONA_ICONS = /** @type {Record<FurzonaIconName, string>} */ ({
 
 class FurzonaUIBuilder {
 
-	iconButton() {
+	/** @param {FurzonaIconName} iconName */
+	iconButton(iconName) {
 		const nutton  = document.createElement("button");
-		nutton.appendChild(this.icon("menu"));
+		nutton.appendChild(this.icon(iconName));
+		return nutton;
 	}
 
 	/** 
