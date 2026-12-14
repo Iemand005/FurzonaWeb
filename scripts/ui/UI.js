@@ -17,3 +17,11 @@ UI.toggleList = function(items) {
 
 	return list;
 };
+
+/**
+ * @param {string} title
+ * @param {HTMLElement} content
+ */
+UI.section = function(title, content) {
+
+}
