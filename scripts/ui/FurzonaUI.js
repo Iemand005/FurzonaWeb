@@ -480,6 +480,7 @@ class FurzonaUIBuilder {
 			backButton.appendChild(this.icon("arrow_back"));
 			headerSection.appendChild(backButton);
 			headerSection.appendChild(heading);
+			header.appendChild(headerSection);
 		}
 		const burgerMenu  = document.createElement("button");
 		header.appendChild(burgerMenu);
