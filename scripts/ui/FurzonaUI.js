@@ -472,6 +472,7 @@ class FurzonaUIBuilder {
 		const header = document.createElement("header");
 		if (backButton) {
 			const backButton = document.createElement("button");
+			backButton.appendChild(this.icon("arrow_back"));
 			header.appendChild(backButton);
 		}
 		const heading = document.createElement("h1");
