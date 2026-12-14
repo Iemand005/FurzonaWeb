@@ -308,8 +308,11 @@ async function main() {
 	}
 
 	// 3b. Bake the nav bar into each HTML file using JSDOM.
-	const iconSource = fs.readFileSync(path.join(ROOT, "scripts/ui/furzona-icons.js"), "utf8");
-	const uiBuilderSource = fs.readFileSync(path.join(ROOT, "scripts/ui/FurzonaUI.js"), "utf8");
+	const uiSource = fs.readFileSync(path.join(ROOT, "scripts/ui/FurzonaUI.js"), "utf8");
+	const iconConstMatch = uiSource.match(/\/\*\* @type \{Record<FurzonaIconName, string>\} \*\/\s*const FURZONA_ICONS[\s\S]*?\n\}\);/);
+	if (!iconConstMatch) throw new Error("Could not find FURZONA_ICONS in scripts/ui/FurzonaUI.js");
+	const iconSource = `${iconConstMatch[0]}\n;globalThis.FURZONA_ICONS = FURZONA_ICONS;`;
+
 	for (const file of HTML_FILES) {
 		const html = fs.readFileSync(path.join(DIST, file), "utf8");
 		const urlPath = file === "index.html" ? "/" : `/${file}`;
@@ -322,7 +325,7 @@ async function main() {
 		dom.window.eval(iconSource);
 		dom.window.eval(`window.FurzonaUIBuilder = class FurzonaUIBuilder {
 	static icon(name, options = {}) {
-		const svgSource = window.FURZONA_ICONS?.[name];
+		const svgSource = globalThis.FURZONA_ICONS?.[name];
 		if (!svgSource) throw new Error("Unknown icon: " + name);
 		const template = document.createElement("template");
 		template.innerHTML = String(svgSource).trim();
@@ -330,7 +333,7 @@ async function main() {
 		if (!(node instanceof window.SVGElement)) throw new Error("Invalid SVG icon: " + name);
 		const svg = node.cloneNode(true);
 		svg.classList.add("ui-icon");
-		svg.dataset.icon = name;
+		svg.dataset.icon = String(name);
 		svg.setAttribute("aria-hidden", options.label ? "false" : "true");
 		svg.setAttribute("focusable", "false");
 		if (options.label) {

@@ -40,19 +40,12 @@ for (const name of icons) {
   map[name] = svg;
 }
 
-function cleanCustomSvg(file) {
-  let svg = fs.readFileSync(file, "utf8").trim();
-  svg = svg
-    .replace(/<\?xml[^?]*\?>\s*/g, "")
-    .replace(/<!--[\s\S]*?-->\s*/g, "")
-    .replace(/fill="[^"]+"/g, 'fill="currentColor"');
-  if (!/fill="currentColor"/.test(svg)) svg = svg.replace("<svg ", '<svg fill="currentColor" ');
-  svg = svg.replace(/(<svg[^>]*?)\sfill="currentColor"([^>]*?)\sfill="currentColor"/, '$1 fill="currentColor"$2');
-  return svg.trim();
-}
+const heartSvg = `<svg width="16" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+  <path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+</svg>`;
 
-map["heart"] = cleanCustomSvg("assets/heart.svg");
-map["heart-liked"] = cleanCustomSvg("assets/heart-liked.svg");
+map["heart"] = heartSvg;
+map["heart-liked"] = heartSvg;
 
 const sourceText = fs.readFileSync(uiFile, "utf8");
 const sourceFile = ts.createSourceFile(uiFile, sourceText, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
