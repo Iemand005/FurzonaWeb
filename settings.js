@@ -12,7 +12,7 @@ if (settings) {
 			}
 		},
 		{
-			label: "Position menu to the left",
+			label: "Use simple search",
 			onToggle: checked => {
 				
 			}
