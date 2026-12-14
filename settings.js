@@ -5,7 +5,10 @@ const settings = document.getElementById("settings");
 
 if (settings) {
 	settings.appendChild(UI.toggleList([{
-		
+		label: "Position menu to the left",
+		onToggle: checked => {
+			
+		}
 	}]))
 }
 
