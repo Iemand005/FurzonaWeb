@@ -7,7 +7,7 @@ class UIBuilder {
 
 	}
 
-	/** @param {{label: tring, onClick: ()=>void}[]} items  */
+	/** @param {{label: string, onClick: ()=>void}[]} items  */
 	toggleList(items) {
 
 	}
