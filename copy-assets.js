@@ -6,6 +6,7 @@ const style = "filled";
 const outFile = "scripts/ui/furzona-icons.js";
 const icons = [
   "arrow_back",
+  "arrow_forward",
   "search",
   "settings",
   "home",
