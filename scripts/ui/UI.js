@@ -15,5 +15,5 @@ UI.toggleList = function(items) {
 		label.appendChild(checkbox);
 	});
 
-	return this;
+	return list;
 }
