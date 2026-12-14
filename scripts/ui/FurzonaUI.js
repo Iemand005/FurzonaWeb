@@ -467,31 +467,82 @@ class FurzonaUIBuilder {
 
 	/** @param {FurzonaIconName} iconName */
 	iconButton(iconName) {
-		const nutton  = document.createElement("button");
-		nutton.appendChild(this.icon(iconName));
-		return nutton;
+		const button = document.createElement("button");
+		button.type = "button";
+		button.appendChild(this.icon(iconName));
+		return button;
 	}
 
-	/** 
-	 * @param {string} title 
-	 * @param {boolean} [backButton]
+	/**
+	 * @param {string} title
+	 * @param {boolean | {
+	 *   backButton?: boolean,
+	 *   forwardButton?: boolean,
+	 *   searchButton?: boolean,
+	 *   settingsButton?: boolean,
+	 *   notificationsButton?: boolean,
+	 *   menuButton?: boolean,
+	 *   newPostButton?: boolean,
+	 *   loginLink?: boolean
+	 * }} [options]
 	 */
-	buildHeader(title, backButton) {
+	buildHeader(title, options = {}) {
+		const opts = typeof options === "boolean" ? { backButton: options } : (options || {});
 		const header = document.createElement("header");
+		header.dataset.baked = "build";
+
+		const brand = document.createElement("section");
+		const logo = document.createElement("img");
+		logo.src = "assets/Logo.png";
+		logo.alt = "Furzona logo";
+		logo.id = "nav-home";
+		brand.appendChild(logo);
+
 		const heading = document.createElement("h1");
 		heading.textContent = title;
-		header.appendChild(heading);
+		brand.appendChild(heading);
+		header.appendChild(brand);
 
-		if (backButton == false) {
-			const backButton = document.createElement("button");
-			backButton.appendChild(this.icon("arrow_back"));
-			header.appendChild(backButton);
-			header.appendChild(heading);
-		}
 		const nav = document.createElement("nav");
-		nav.appendChild(this.iconButton("notifications_active"));
-		nav.appendChild(this.iconButton("search"));
-		nav.appendChild(this.iconButton("menu"));
+
+		const addButton = (id, iconName, label) => {
+			const button = this.iconButton(iconName);
+			button.id = id;
+			button.title = label;
+			button.setAttribute("aria-label", label);
+			nav.appendChild(button);
+			return button;
+		};
+
+		if (opts.backButton) addButton("nav-back", "arrow_back", "Back");
+		if (opts.forwardButton) addButton("nav-forward", "arrow_forward", "Forward");
+		if (opts.searchButton !== false) addButton("nav-search", "search", "Search");
+		if (opts.settingsButton) addButton("nav-settings", "settings", "Settings");
+		if (opts.notificationsButton) addButton("nav-notifications", "notifications_active", "Notifications");
+		if (opts.menuButton) addButton("nav-menu", "menu", "Menu");
+
+		if (opts.newPostButton) {
+			const newPostBtn = document.createElement("button");
+			newPostBtn.type = "button";
+			newPostBtn.id = "nav-new-post";
+			newPostBtn.title = "New post";
+			newPostBtn.setAttribute("aria-label", "New post");
+			const plus = document.createElement("span");
+			plus.textContent = "+";
+			plus.style.fontSize = "18px";
+			plus.style.lineHeight = "1";
+			newPostBtn.appendChild(plus);
+			nav.appendChild(newPostBtn);
+		}
+
+		if (opts.loginLink) {
+			const loginLink = document.createElement("a");
+			loginLink.className = "login-link";
+			loginLink.href = "login.html";
+			loginLink.textContent = "Log in";
+			nav.appendChild(loginLink);
+		}
+
 		header.appendChild(nav);
 		return header;
 	}

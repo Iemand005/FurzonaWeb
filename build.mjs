@@ -57,8 +57,17 @@ const HTML_FILES = [
 	"settings.html"
 ];
 
-/** Source code for the nav bar, evaluated during build to bake UI into HTML. */
-const NAV_SOURCE = fs.readFileSync(path.join(ROOT, "src", "nav.js"), "utf8");
+/** Per-page header config for build-time baking via FurzonaUIBuilder.buildHeader(). */
+const HEADER_CONFIG = {
+	"index.html": { title: "Home", options: { backButton: false, forwardButton: false, searchButton: true, settingsButton: true, newPostButton: true, loginLink: true } },
+	"post.html": { title: "Post", options: { backButton: true, forwardButton: true, searchButton: true, settingsButton: true } },
+	"profile.html": { title: "Profile", options: { backButton: true, forwardButton: true, searchButton: true } },
+	"search.html": { title: "Search", options: { searchButton: true } },
+	"login.html": { title: "Login", options: { searchButton: true } },
+	"create-post.html": { title: "New Post", options: { backButton: true, forwardButton: true, searchButton: true, settingsButton: true } },
+	"settings.html": { title: "Settings", options: { backButton: true, searchButton: true } },
+	"posts.html": { title: "Posts", options: { backButton: true, forwardButton: true, searchButton: true } }
+};
 
 const SPECULATIVE_PREFETCH_PATHS = [
 	"./",
@@ -307,13 +316,12 @@ async function main() {
 		fs.writeFileSync(path.join(DIST, file), rewriteHtml(html, hashes, file));
 	}
 
-	// 3b. Bake the nav bar into each HTML file using JSDOM.
+	// 3b. Bake the header into each HTML file using JSDOM + FurzonaUIBuilder.
 	const uiSource = fs.readFileSync(path.join(ROOT, "scripts/ui/FurzonaUI.js"), "utf8");
-	const iconConstMatch = uiSource.match(/\/\*\* @type \{Record<FurzonaIconName, string>\} \*\/\s*const FURZONA_ICONS[\s\S]*?\n\}\);/);
-	if (!iconConstMatch) throw new Error("Could not find FURZONA_ICONS in scripts/ui/FurzonaUI.js");
-	const iconSource = `${iconConstMatch[0]}\n;globalThis.FURZONA_ICONS = FURZONA_ICONS;`;
 
 	for (const file of HTML_FILES) {
+		const headerConfig = HEADER_CONFIG[file];
+		if (!headerConfig) continue;
 		const html = fs.readFileSync(path.join(DIST, file), "utf8");
 		const urlPath = file === "index.html" ? "/" : `/${file}`;
 		const dom = new JSDOM(html, {
@@ -321,31 +329,33 @@ async function main() {
 			runScripts: "outside-only",
 		});
 
-		// Provide icon data + builder so nav rendering uses the same icon source.
-		dom.window.eval(iconSource);
-		dom.window.eval(`window.FurzonaUIBuilder = class FurzonaUIBuilder {
-	static icon(name, options = {}) {
-		const svgSource = globalThis.FURZONA_ICONS?.[name];
-		if (!svgSource) throw new Error("Unknown icon: " + name);
-		const template = document.createElement("template");
-		template.innerHTML = String(svgSource).trim();
-		const node = template.content.firstElementChild;
-		if (!(node instanceof window.SVGElement)) throw new Error("Invalid SVG icon: " + name);
-		const svg = node.cloneNode(true);
-		svg.classList.add("ui-icon");
-		svg.dataset.icon = String(name);
-		svg.setAttribute("aria-hidden", options.label ? "false" : "true");
-		svg.setAttribute("focusable", "false");
-		if (options.label) {
-			svg.setAttribute("role", "img");
-			svg.setAttribute("aria-label", options.label);
+		// Evaluate the real builder source in the DOM context so the build uses the
+		// same buildHeader() implementation and icon data as the app source.
+		const { window } = dom;
+		try {
+			window.eval(`globalThis.window = window; globalThis.document = document; globalThis.HTMLElement = window.HTMLElement; globalThis.SVGElement = window.SVGElement;`);
+			window.eval(uiSource);
+		} catch (err) {
+			// FurzonaUI.js also contains runtime app code; we only need the builder class + icons.
+			// If evaluation fails due to app-only side effects, fall back to extracting the builder.
+			const iconConstMatch = uiSource.match(/\/\*\* @type \{Record<FurzonaIconName, string>\} \*\/\s*const FURZONA_ICONS[\s\S]*?\n\}\);/);
+			const builderMatch = uiSource.match(/class FurzonaUIBuilder\s*{[\s\S]*?\n}\s*(?=class FurzonaUI\b)/);
+			if (!iconConstMatch || !builderMatch) throw err;
+			window.eval(`${iconConstMatch[0]}\n${builderMatch[0]}\nwindow.FurzonaUIBuilder = FurzonaUIBuilder;`);
 		}
-		if (options.className) svg.classList.add(...String(options.className).split(/\\s+/).filter(Boolean));
-		return svg;
-	}
-};`);
-		dom.window.eval(NAV_SOURCE);            // defines nav globals and mounts the UI
-		dom.window.eval("mount();");            // call the entry point
+
+		if (typeof window.FurzonaUIBuilder !== "function") {
+			throw new Error(`FurzonaUIBuilder was not available while baking ${file}`);
+		}
+
+		const builder = new window.FurzonaUIBuilder();
+		const builtHeader = builder.buildHeader(headerConfig.title, headerConfig.options);
+		const existingHeader = window.document.querySelector("header");
+		if (existingHeader) existingHeader.replaceWith(builtHeader);
+		else window.document.body.prepend(builtHeader);
+
+		// Stamp a small marker so it's obvious in output that this came from build.
+		builtHeader.dataset.bakedBy = "FurzonaUIBuilder.buildHeader";
 
 		fs.writeFileSync(path.join(DIST, file), dom.serialize());
 	}
