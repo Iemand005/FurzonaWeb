@@ -901,7 +901,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 	const header = document.querySelector("header");
 
-	const newHeader = uiBuilder.buildHeader("Home", true);
+	const newHeader = uiBuilder.buildHeader("Home", fales);
 
 	header?.replaceWith(newHeader);
 
