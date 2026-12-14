@@ -446,6 +446,7 @@ class FurzonaPostListView {
  * @typedef {(
  *  "add" |
  *  "arrow_back" |
+ *  "arrow_forward" |
  *  "comment" |
  *  "delete" |
  *  "emoji_emotions" |
