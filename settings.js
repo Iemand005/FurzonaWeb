@@ -4,18 +4,23 @@ const settingsStatus = document.getElementById("settings-status");
 const settings = document.getElementById("settings");
 
 if (settings) {
-	settings.appendChild(UI.toggleList([
+	settings.appendChild(UI.sections([
 		{
-			label: "Position menu to the left",
-			onToggle: checked => {
+			title: "",
+			content: UI.toggleList([
+				{
+					label: "Position menu to the left",
+					onToggle: checked => {
 
-			}
-		},
-		{
-			label: "Use simple search",
-			onToggle: checked => {
-				
-			}
+					}
+				},
+				{
+					label: "Use simple search",
+					onToggle: checked => {
+						
+					}
+				}
+			])
 		}
 	]))
 }

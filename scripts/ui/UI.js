@@ -37,4 +37,5 @@ UI.sections = function(sections) {
 	sections.forEach(function (section) {
 		article.appendChild(UI.section(section.title, section.content));
 	});
+	return article;
 };
