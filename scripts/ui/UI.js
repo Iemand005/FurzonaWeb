@@ -7,7 +7,7 @@ class UIBuilder {
 
 	}
 
-	list() {
-		
+	toggleList() {
+
 	}
 }
