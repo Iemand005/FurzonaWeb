@@ -443,7 +443,9 @@ class FurzonaPostListView {
 }
 
 class FurzonaUIBuilder {
-
+	buildNavBar() {
+		
+	}
 }
 
 /** View-transition roles shared by the pageswap/pagereveal handlers. */
