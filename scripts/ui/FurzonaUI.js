@@ -919,6 +919,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
 	header?.replaceWith(newHeader);
 
+	const menu = uiBuilder.buildMenu();
+	document.body.appendChild(menu);
+
 	const navSection = (() => {
 		const navEl = document.querySelector("header nav");
 		if (navEl) return navEl;
