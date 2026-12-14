@@ -19,7 +19,7 @@ class UIBuilder {
 			label.textContent = item.label;
 			listItem.ontoggle = item.onClick;
 			listItem.appendChild(label);
-			label.appendChild(checkbox);
+			listItem.appendChild(checkbox);
 		});
 	}
 }
