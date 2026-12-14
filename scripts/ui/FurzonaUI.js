@@ -482,8 +482,7 @@ class FurzonaUIBuilder {
 	 * @returns {SVGElement}
 	 */
 	static icon(name, options = {}) {
-		const icons = /** @type {Record<string, string> | undefined} */ (globalThis.FURZONA_ICONS);
-		const svgSource = icons?.[name];
+		const svgSource = FURZONA_ICONS[name];
 		if (!svgSource) throw new Error(`Unknown icon: ${name}`);
 
 		const template = document.createElement("template");
@@ -493,7 +492,7 @@ class FurzonaUIBuilder {
 
 		const svg = /** @type {SVGElement} */ (node.cloneNode(true));
 		svg.classList.add("ui-icon");
-		svg.dataset.icon = name;
+		svg.dataset.icon = String(name);
 		svg.setAttribute("aria-hidden", options.label ? "false" : "true");
 		svg.setAttribute("focusable", "false");
 		if (options.label) {
