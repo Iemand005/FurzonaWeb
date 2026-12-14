@@ -455,6 +455,8 @@ class FurzonaUIBuilder {
 		}
 		const heading = document.createElement("h1");
 		header.appendChild(heading);
+		document.createElement("button");
+		header.appendChild()
 	}
 }
 
