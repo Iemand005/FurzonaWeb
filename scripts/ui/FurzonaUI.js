@@ -482,13 +482,11 @@ class FurzonaUIBuilder {
 		heading.textContent = title;
 		header.appendChild(heading);
 
-		if (backButton) {
-			const headerSection = document.createElement("section");
+		if (backButton == false) {
 			const backButton = document.createElement("button");
 			backButton.appendChild(this.icon("arrow_back"));
-			headerSection.appendChild(backButton);
-			headerSection.appendChild(heading);
-			header.appendChild(headerSection);
+			header.appendChild(backButton);
+			header.appendChild(heading);
 		}
 		const nav = document.createElement("nav");
 		nav.appendChild(this.iconButton("notifications_active"));
