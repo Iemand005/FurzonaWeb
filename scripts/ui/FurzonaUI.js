@@ -458,6 +458,7 @@ class FurzonaUIBuilder {
 		header.appendChild(heading);
 		const burgerMenu  = document.createElement("button");
 		header.appendChild(burgerMenu);
+		return header;
 	}
 }
 
@@ -826,6 +827,8 @@ document.addEventListener("DOMContentLoaded", () => {
 	const header = document.querySelector("header");
 
 	const newHeader = uiBuilder.buildHeader("Home", true);
+
+	header?.replaceWith(newHeader);
 
 	const navSection = (() => {
 		const navEl = document.querySelector("header nav");
