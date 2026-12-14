@@ -449,7 +449,12 @@ class FurzonaUIBuilder {
 	 */
 	buildHeader(title, backButton) {
 		const header = document.createElement("header");
-		if (backButton) 
+		if (backButton) {
+			const backButton = document.createElement("button");
+			header.appendChild(backButton);
+		}
+		const heading = document.createElement("h1");
+		header.appendChild(heading);
 	}
 }
 
