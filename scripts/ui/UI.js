@@ -30,3 +30,8 @@ UI.section = function(title, content) {
 	section.appendChild(content);
 	return section;
 }
+
+/** @param {{title: string, content: HTMLElement}[]} sections */
+UI.sections = function(sections) {
+
+};
