@@ -34,4 +34,7 @@ UI.section = function(title, content) {
 /** @param {{title: string, content: HTMLElement}[]} sections */
 UI.sections = function(sections) {
 	const article = document.createElement("article");
+	sections.forEach(function (section) {
+		article.appendChild(UI.section(section.title, section.content));
+	});
 };
