@@ -499,7 +499,7 @@ class FurzonaUIBuilder {
 	buildMenu() {
 		const menuRoot = document.createElement("dialog");
 		const menuNav = document.createElement("nav");
-		menuRoot.appendChild()
+		menuRoot.appendChild(menuNav);
 	}
 
 	/**
