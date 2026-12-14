@@ -30,14 +30,7 @@ const ASSETS = [
 	'./scripts/api/Furzona.js',
 	'./scripts/ui/FurzonaUI.js',
 	'./ScrollTabs/ScrollTabs.js',
-	'./ScrollTabs/scroll-tabs.css',
-	'./assets/arrow-left.svg',
-	'./assets/arrow-right.svg',
-	'./assets/menu.svg',
-	'./assets/search.svg',
-	'./assets/heart.svg',
-	'./assets/heart-liked.svg',
-	'./assets/home.svg',
+	'./ScrollTabs/scroll-tabs.css',
 	'./assets/profile_default.png',
 	'./assets/Logo.png',
 	'./assets/Logo-192.png'

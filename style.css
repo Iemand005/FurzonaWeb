@@ -95,8 +95,8 @@ html, body, * {
 
 	.like-btn.liked { color: #e0426f; background: #ffe3ea; border-color: #ff8aac55; }
 
-	header button:not(.profile-btn) img,
-	.like-btn:not(.liked) img { filter: brightness(0); }
+	header button:not(.profile-btn) img:not(.ui-icon),
+	.like-btn:not(.liked) img:not(.ui-icon) { filter: brightness(0); }
 
 	body .profile p, body .meta, body .post .post-desc, .field,
 	.stat span, .comment .meta, #post-comments h3 { color: #55606e; }
