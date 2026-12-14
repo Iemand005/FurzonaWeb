@@ -443,9 +443,10 @@ class FurzonaPostListView {
 }
 
 class FurzonaUIBuilder {
-	buildHeader() {
-		document.createElement("header");
-		
+	/** @param {string} title */
+	buildHeader(title) {
+		const header = document.createElement("header");
+
 	}
 }
 
