@@ -21,5 +21,7 @@ class UIBuilder {
 			listItem.appendChild(label);
 			label.appendChild(checkbox);
 		});
+
+		return list;
 	}
 }
