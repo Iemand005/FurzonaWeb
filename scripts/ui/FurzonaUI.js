@@ -459,6 +459,7 @@ const FURZONA_ICONS = /** @type {Record<FurzonaIconName, string>} */ ({
     "notifications": "<svg fill=\"currentColor\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path d=\"M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z\"/></svg>",
     "notifications_active": "<svg fill=\"currentColor\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path d=\"M7.58 4.08 6.15 2.65C3.75 4.48 2.17 7.3 2.03 10.5h2a8.445 8.445 0 0 1 3.55-6.42zm12.39 6.42h2c-.15-3.2-1.73-6.02-4.12-7.85l-1.42 1.43a8.495 8.495 0 0 1 3.54 6.42zM18 11c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2v-5zm-6 11c.14 0 .27-.01.4-.04.65-.14 1.18-.58 1.44-1.18.1-.24.15-.5.15-.78h-4c.01 1.1.9 2 2.01 2z\"/></svg>",
     "add": "<svg fill=\"currentColor\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg>",
+    "flag": "<svg fill=\"currentColor\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path d=\"M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z\"/></svg>",
     "heart": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\">\n  <path fill=\"currentColor\" d=\"M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z\"/>\n</svg>",
     "heart-liked": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\">\n  <path fill=\"currentColor\" d=\"M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z\"/>\n</svg>"
 });
@@ -482,6 +483,7 @@ class FurzonaUIBuilder {
 	 *   settingsButton?: boolean,
 	 *   notificationsButton?: boolean,
 	 *   menuButton?: boolean,
+	 *   smileyButton?: boolean,
 	 *   newPostButton?: boolean,
 	 *   loginLink?: boolean
 	 * }} [options]
@@ -516,9 +518,10 @@ class FurzonaUIBuilder {
 
 		if (opts.backButton) addButton("nav-back", "arrow_back", "Back");
 		if (opts.forwardButton) addButton("nav-forward", "arrow_forward", "Forward");
-		if (opts.searchButton !== false) addButton("nav-search", "search", "Search");
-		if (opts.settingsButton) addButton("nav-settings", "settings", "Settings");
 		if (opts.notificationsButton) addButton("nav-notifications", "notifications_active", "Notifications");
+		if (opts.searchButton) addButton("nav-search", "search", "Search");
+		if (opts.settingsButton) addButton("nav-settings", "settings", "Settings");
+		if (opts.smileyButton) addButton("nav-smiley", "emoji_emotions", "Reactions");
 		if (opts.menuButton) addButton("nav-menu", "menu", "Menu");
 
 		if (opts.newPostButton) {
