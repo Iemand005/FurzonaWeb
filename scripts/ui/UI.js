@@ -7,7 +7,8 @@ class UIBuilder {
 
 	}
 
-	toggleList() {
+	/** @param {{label: tring, onClick: ()=>void}[]} items  */
+	toggleList(items) {
 
 	}
 }
