@@ -4,7 +4,9 @@ const settingsStatus = document.getElementById("settings-status");
 const settings = document.getElementById("settings");
 
 if (settings) {
-	settings.appendChild(UI.toggleList())
+	settings.appendChild(UI.toggleList([{
+		
+	}]))
 }
 
 if (imageCacheToggle instanceof HTMLInputElement && settingsStatus instanceof HTMLElement) {
