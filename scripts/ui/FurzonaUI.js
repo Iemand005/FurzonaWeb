@@ -442,27 +442,8 @@ class FurzonaPostListView {
 	}
 }
 
-/**
- * @typedef {(
- *  "add" |
- *  "arrow_back" |
- *  "arrow_forward" |
- *  "comment" |
- *  "delete" |
- *  "emoji_emotions" |
- *  "heart" |
- *  "heart-liked" |
- *  "home" |
- *  "menu" |
- *  "notifications" |
- *  "notifications_active" |
- *  "person" |
- *  "search" |
- *  "settings" |
- *  "text_snippet" |
- *  "thumb_up"
- * )} FurzonaIconName
- */
+/** @type {Record<FurzonaIconName, string>} */
+const FURZONA_ICONS = /** @type {Record<FurzonaIconName, string>} */ ({});
 
 class FurzonaUIBuilder {
 	/** 
