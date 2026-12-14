@@ -7,7 +7,7 @@ class UIBuilder {
 
 	}
 
-	/** @param {{label: string, onClick: ()=>void}[]} items  */
+	/** @param {{label: string, onClick: (checked: boolean) => void}[]} items  */
 	toggleList(items) {
 
 		const list = document.createElement("ul");
@@ -17,9 +17,9 @@ class UIBuilder {
 			const checkbox = document.createElement("input");
 			checkbox.type = "checkbox";
 			label.textContent = item.label;
-			listItem.ontoggle = item.onClick;
+			checkbox.ontoggle = () => item.onClick(checkbox.checked);
 			listItem.appendChild(label);
-			listItem.appendChild(checkbox);
+			label.appendChild(checkbox);
 		});
 	}
 }
