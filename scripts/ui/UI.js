@@ -8,7 +8,7 @@ class UIBuilder {
 	}
 
 	/** @param {{label: string, onClick: (checked: boolean) => void}[]} items  */
-	toggleList(items) {
+	static toggleList(items) {
 
 		const list = document.createElement("ul");
 		items.forEach(item => {
