@@ -961,31 +961,25 @@ document.addEventListener("DOMContentLoaded", () => {
 		button.type = "button";
 		button.id = "nav-home-button";
 		button.title = "Home";
-		const img = document.createElement("img");
-		img.src = "assets/icons/home.svg";
-		img.alt = "Home";
-		button.appendChild(img);
-		button.onclick = goHome;
+		button.setAttribute("aria-label", "Home");
+		button.appendChild(uiBuilder.icon("home"));
 		button.addEventListener("click", goHome);
 		navSection.appendChild(button);
 	};
 
 	const addSettingsButton = () => {
 		if (!navSection || document.getElementById("nav-settings")) return;
-		const existingButton = navSection.querySelector('button img[src="assets/menu.svg"]')?.closest("button");
+		const existingButton = navSection.querySelector("#nav-settings");
 		const button = existingButton || document.createElement("button");
 		button.type = "button";
 		button.id = "nav-settings";
 		button.title = "Settings";
 		button.setAttribute("aria-label", "Settings");
 
-		let icon = button.querySelector("img");
-		if (!icon) {
-			icon = document.createElement("img");
-			icon.src = "assets/menu.svg";
-			button.appendChild(icon);
-		}
-		icon.alt = "Settings";
+		const existingIcon = button.querySelector("img, svg");
+		const icon = uiBuilder.icon("settings");
+		if (existingIcon) existingIcon.replaceWith(icon);
+		else button.appendChild(icon);
 		button.addEventListener("click", () => {
 			window.location.href = "settings.html";
 		});
@@ -1066,5 +1060,6 @@ window.openPost = furzonaNavigator.openPost;
 window.registerVT = ui.registerVT;
 window.createLikeButton = ui.createLikeButton;
 window.FurzonaNavigator = FurzonaNavigator;
+window.FurzonaUIBuilder = FurzonaUIBuilder;
 window.FurzonaUI = FurzonaUI;
 window.FurzonaPostListView = FurzonaPostListView;
