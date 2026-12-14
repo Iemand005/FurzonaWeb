@@ -14,11 +14,12 @@ class UIBuilder {
 		items.forEach(item => {
 			const listItem = document.createElement("li");
 			const label = document.createElement('label');
-			const toggle = document.createElement("input");
-			toggle.type = "checkbox";
+			const checkbox = document.createElement("input");
+			checkbox.type = "checkbox";
 			label.textContent = item.label;
+			listItem.ontoggle = item.onClick;
 			listItem.appendChild(label);
-			listItem.ontoggle = 
-		})
+			label.appendChild(checkbox);
+		});
 	}
 }
