@@ -821,7 +821,11 @@ window.addEventListener("pagereveal", (event) => {
 
 document.addEventListener("DOMContentLoaded", () => {
 
+
+
 	const header = document.querySelector("header");
+
+	const newHeader = uiBuilder.buildHeader("Home", true);
 
 	const navSection = (() => {
 		const navEl = document.querySelector("header nav");
