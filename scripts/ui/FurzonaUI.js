@@ -490,9 +490,9 @@ class FurzonaUIBuilder {
 			headerSection.appendChild(heading);
 			header.appendChild(headerSection);
 		}
-		const burgerMenu  = document.createElement("button");
-		burgerMenu.appendChild(this.icon("menu"));
-		header.appendChild(burgerMenu);
+		header.appendChild(this.iconButton("menu"));
+		header.appendChild(this.iconButton("menu"));
+		header.appendChild(this.iconButton("menu"));
 		return header;
 	}
 
