@@ -4,3 +4,6 @@
 [submodule "dist"]
 	path = dist
 	url = https://github.com/Iemand005/FurzonaWeb-dist.git
+[submodule "WebUI"]
+	path = WebUI
+	url = https://github.com/Iemand005/WebUI
