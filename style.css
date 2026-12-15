@@ -195,9 +195,6 @@ button > *:not(:first-child), a > *:not(:first-child) { margin-left: 6px; }
 button:disabled { cursor: not-allowed; transform: none; }
 button:disabled:hover { transform: none; }
 
-#login-form button[type="submit"] { background: #3a4154; }
-#login-form button[type="submit"]:hover { background: #525e7a; transform: translateY(-1px); }
-
 /* ============================================================
    Header
    ============================================================ */
